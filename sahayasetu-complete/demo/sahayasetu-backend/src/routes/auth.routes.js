@@ -1,0 +1,11 @@
+const router = require('express').Router();
+const rateLimit = require('express-rate-limit'), c = require('../controllers/auth.controller'), { requireAuth } = require('../middleware/auth');
+const lim = rateLimit({ windowMs: 15 * 60 * 1000, max: 60, standardHeaders: true, legacyHeaders: false });
+router.post('/register', lim, c.register); router.post('/login', lim, c.login);
+router.post('/forgot-password', lim, c.forgotPassword); router.post('/reset-password', lim, c.resetPassword);
+router.post('/change-password', requireAuth, c.changePassword);
+router.get('/me', requireAuth, c.me); router.patch('/me', requireAuth, c.updateMeta);
+router.get('/me/export', requireAuth, c.exportMyData); router.delete('/me', requireAuth, c.deleteMyAccount);
+router.get('/verify-email/:token', c.verifyEmail); router.post('/resend-verification', requireAuth, c.resendVerification);
+router.post('/2fa/setup', requireAuth, c.totpSetup); router.post('/2fa/enable', requireAuth, c.totpEnable); router.post('/2fa/disable', requireAuth, c.totpDisable);
+module.exports = router;

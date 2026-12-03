@@ -1,0 +1,15 @@
+[build]
+  publish = "."
+  # Optional: pre-generate crawlable pages for every scheme + sitemap.xml.
+  # Set API_BASE (e.g. https://your-api.onrender.com/api) and SITE_URL
+  # (e.g. https://your-site.netlify.app) under Site settings → Environment
+  # variables. If they're missing or the API is asleep, the site still
+  # deploys normally and this step is just skipped.
+  command = "node scripts/generate-seo-pages.js || echo 'Skipping SEO page generation'"
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Frame-Options = "DENY"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"

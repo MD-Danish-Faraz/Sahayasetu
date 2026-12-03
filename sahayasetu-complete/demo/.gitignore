@@ -1,0 +1,9 @@
+# Never upload secrets, dependencies or local databases to GitHub
+node_modules/
+.env
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal
+sahayasetu-backend/uploads/*
+!sahayasetu-backend/uploads/.gitkeep
+.DS_Store

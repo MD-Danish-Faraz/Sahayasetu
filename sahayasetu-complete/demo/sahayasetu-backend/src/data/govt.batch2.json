@@ -1,0 +1,867 @@
+[
+ {
+  "id": "gov_pmjay_vay_vandana",
+  "type": "government",
+  "level": "Central",
+  "theme": "Health & Insurance",
+  "audiences": [
+   "Senior citizens"
+  ],
+  "name": "Ayushman Bharat PM-JAY — cover for everyone aged 70+ (Vay Vandana)",
+  "provider": "Ministry of Health & Family Welfare, Government of India",
+  "subtype": "Free hospital cover for senior citizens",
+  "popular": true,
+  "description": "Since 2024, all senior citizens aged 70 and above are covered under Ayushman Bharat PM-JAY, whatever their income.",
+  "benefits": "Health cover of ₹5 lakh per family per year for hospital treatment. Seniors whose families are already covered get an extra top-up of up to ₹5 lakh a year just for themselves.",
+  "amountLabel": "₹5 lakh / year health cover",
+  "amountValue": 500000,
+  "deadline": null,
+  "officialUrl": "https://pmjay.gov.in/",
+  "minAge": 70,
+  "specialConditions": [
+   "Seniors already in CGHS, ECHS or Ayushman CAPF can choose either that scheme or PM-JAY.",
+   "Seniors with private health insurance or ESI are also eligible."
+  ],
+  "documents": [
+   "Aadhaar Card",
+   "Age proof (as per Aadhaar)",
+   "Mobile number linked with Aadhaar"
+  ],
+  "applicationProcess": "Register on the Ayushman App / pmjay.gov.in, or at an empanelled hospital or Common Service Centre, to get a distinct Vay Vandana card.",
+  "renewalInfo": "Cover is renewed every year.",
+  "sourceNote": "Union Cabinet decision of 11 Sep 2024 (PIB-based reports); Vikaspedia (MeitY / C-DAC); pmjay.gov.in",
+  "verified": true,
+  "lastVerified": "2026-10-18"
+ },
+ {
+  "id": "gov_pmjay_family",
+  "type": "government",
+  "level": "Central",
+  "theme": "Health & Insurance",
+  "audiences": [
+   "Families",
+   "Poor & vulnerable households"
+  ],
+  "name": "Ayushman Bharat PM-JAY — family health cover",
+  "provider": "Ministry of Health & Family Welfare, Government of India",
+  "subtype": "Free hospital cover for poor and vulnerable families",
+  "popular": true,
+  "description": "Cashless hospital treatment for poor and vulnerable families identified through government databases. You can check by name or ration card on the official site.",
+  "benefits": "Health cover of ₹5 lakh per family per year for secondary and tertiary hospital care.",
+  "amountLabel": "₹5 lakh / family / year",
+  "amountValue": 500000,
+  "deadline": null,
+  "officialUrl": "https://pmjay.gov.in/",
+  "criteriaIncomplete": true,
+  "specialConditions": [
+   "Eligibility is decided from government deprivation/occupation databases, not by a form you fill in — use 'Am I Eligible' on pmjay.gov.in."
+  ],
+  "documents": [
+   "Aadhaar Card",
+   "Ration Card",
+   "Mobile number"
+  ],
+  "applicationProcess": "Check eligibility on pmjay.gov.in (Am I Eligible) or at a Common Service Centre / empanelled hospital, then get your Ayushman card.",
+  "renewalInfo": "Cover is renewed every year.",
+  "sourceNote": "Vikaspedia (MeitY / C-DAC); Ministry of Health & Family Welfare",
+  "verified": true,
+  "lastVerified": "2026-10-18"
+ },
+ {
+  "id": "gov_pmjjby",
+  "type": "government",
+  "level": "Central",
+  "theme": "Banking, Insurance & Pensions",
+  "audiences": [
+   "Everyone"
+  ],
+  "name": "Pradhan Mantri Jeevan Jyoti Bima Yojana (PMJJBY)",
+  "provider": "Department of Financial Services, Government of India",
+  "subtype": "Life insurance",
+  "popular": false,
+  "description": "Low-cost life insurance renewable every year, linked to your bank account.",
+  "benefits": "₹2 lakh paid to the nominee on death from any cause, for an annual premium of ₹436, auto-debited from your bank or post office account. Renewed every year.",
+  "amountLabel": "₹2 lakh life cover for ₹436 a year",
+  "amountValue": 200000,
+  "deadline": null,
+  "officialUrl": "https://jansuraksha.gov.in/",
+  "criteriaIncomplete": false,
+  "documents": [
+   "Aadhaar Card",
+   "Bank / Post Office savings account",
+   "Consent for auto-debit"
+  ],
+  "applicationProcess": "Enrol at your bank or post office branch, through net/mobile banking, or via the Jan Suraksha portal. Cover runs June to May each year and renews automatically.",
+  "renewalInfo": "Renews every year if there is enough balance for the auto-debit.",
+  "sourceNote": "Department of Financial Services (financialservices.gov.in scheme overview); PIB-based reports on 11 years of the Jan Suraksha schemes (May 2026)",
+  "verified": true,
+  "lastVerified": "2026-10-18",
+  "minAge": 18,
+  "maxAge": 50,
+  "specialConditions": [
+   "You need a savings bank or post office account and must agree to auto-debit of the premium.",
+   "Cover continues up to age 55 if you keep paying."
+  ]
+ },
+ {
+  "id": "gov_pmsby",
+  "type": "government",
+  "level": "Central",
+  "theme": "Banking, Insurance & Pensions",
+  "audiences": [
+   "Everyone"
+  ],
+  "name": "Pradhan Mantri Suraksha Bima Yojana (PMSBY)",
+  "provider": "Department of Financial Services, Government of India",
+  "subtype": "Accident insurance",
+  "popular": false,
+  "description": "Low-cost accident insurance for death or disability, linked to your bank account.",
+  "benefits": "₹2 lakh for accidental death or total permanent disability, and ₹1 lakh for partial permanent disability, for an annual premium of ₹20 auto-debited from your account.",
+  "amountLabel": "₹2 lakh accident cover for ₹20 a year",
+  "amountValue": 200000,
+  "deadline": null,
+  "officialUrl": "https://jansuraksha.gov.in/",
+  "criteriaIncomplete": false,
+  "documents": [
+   "Aadhaar Card",
+   "Bank / Post Office savings account",
+   "Consent for auto-debit"
+  ],
+  "applicationProcess": "Enrol at your bank or post office branch, through net/mobile banking, or via the Jan Suraksha portal. Renews automatically every year.",
+  "renewalInfo": "Renews every year if there is enough balance for the auto-debit.",
+  "sourceNote": "Department of Financial Services (financialservices.gov.in scheme overview); PIB-based reports on 11 years of the Jan Suraksha schemes (May 2026)",
+  "verified": true,
+  "lastVerified": "2026-10-18",
+  "minAge": 18,
+  "maxAge": 70,
+  "specialConditions": [
+   "You need a bank or post office account and must agree to auto-debit.",
+   "Covers accidents only — not death from illness."
+  ]
+ },
+ {
+  "id": "gov_apy",
+  "type": "government",
+  "level": "Central",
+  "theme": "Banking, Insurance & Pensions",
+  "audiences": [
+   "Unorganised workers"
+  ],
+  "name": "Atal Pension Yojana (APY)",
+  "provider": "Pension Fund Regulatory and Development Authority, Government of India",
+  "subtype": "Guaranteed pension",
+  "popular": false,
+  "description": "A government-backed pension scheme for workers in the unorganised sector.",
+  "benefits": "A guaranteed monthly pension of ₹1,000, ₹2,000, ₹3,000, ₹4,000 or ₹5,000 from age 60, depending on the amount you choose and how early you join. Your monthly contribution depends on your age and the pension you choose.",
+  "amountLabel": "₹1,000 – ₹5,000 monthly pension from age 60",
+  "amountValue": 0,
+  "deadline": null,
+  "officialUrl": "https://jansuraksha.gov.in/",
+  "criteriaIncomplete": false,
+  "documents": [
+   "Aadhaar Card",
+   "Bank / Post Office savings account",
+   "Mobile number",
+   "Nominee details"
+  ],
+  "applicationProcess": "Enrol at your bank or post office branch, or through net/mobile banking. The monthly contribution is auto-debited.",
+  "renewalInfo": "Contributions continue monthly until age 60; the pension then starts.",
+  "sourceNote": "Department of Financial Services (financialservices.gov.in scheme overview); PIB-based reports on 11 years of the Jan Suraksha schemes (May 2026); PFRDA is the regulator",
+  "verified": true,
+  "lastVerified": "2026-10-18",
+  "minAge": 18,
+  "maxAge": 40,
+  "excludedFlags": [
+   "incomeTaxPayer"
+  ],
+  "specialConditions": [
+   "You need a savings bank or post office account.",
+   "Income-tax payers are not eligible to join.",
+   "Early withdrawal before age 60 is allowed only on death or terminal illness."
+  ]
+ },
+ {
+  "id": "gov_pmfby",
+  "type": "government",
+  "level": "Central",
+  "theme": "Farmers & Agriculture",
+  "audiences": [
+   "Farmers"
+  ],
+  "name": "Pradhan Mantri Fasal Bima Yojana (PMFBY)",
+  "provider": "Ministry of Agriculture & Farmers Welfare, Government of India",
+  "subtype": "Crop insurance",
+  "popular": false,
+  "description": "Crop insurance that protects farmers against crop loss from natural calamities, pests and diseases.",
+  "benefits": "Benefit amounts, interest rates and limits are revised from time to time — see the official website for the current figures.",
+  "amountLabel": "See official website",
+  "amountValue": 0,
+  "deadline": null,
+  "officialUrl": "https://pmfby.gov.in/",
+  "criteriaIncomplete": true,
+  "documents": [
+   "Aadhaar Card",
+   "Land Records (RTC / Khata)",
+   "Bank Passbook",
+   "Sowing declaration"
+  ],
+  "applicationProcess": "Enrol through your bank, Common Service Centre, insurance company or the pmfby.gov.in portal before the cut-off date for your crop season.",
+  "renewalInfo": "",
+  "sourceNote": "Name, department and official portal confirmed; eligibility rules not yet stored — read them on the official site",
+  "verified": false,
+  "lastVerified": "2026-10-18",
+  "occupations": [
+   "Farmer"
+  ]
+ },
+ {
+  "id": "gov_pm_kmy",
+  "type": "government",
+  "level": "Central",
+  "theme": "Farmers & Agriculture",
+  "audiences": [
+   "Farmers",
+   "Senior citizens"
+  ],
+  "name": "Pradhan Mantri Kisan Maandhan Yojana (farmers' pension)",
+  "provider": "Ministry of Agriculture & Farmers Welfare, Government of India",
+  "subtype": "Pension scheme",
+  "popular": false,
+  "description": "A voluntary pension scheme for small and marginal farmers.",
+  "benefits": "Benefit amounts, interest rates and limits are revised from time to time — see the official website for the current figures.",
+  "amountLabel": "See official website",
+  "amountValue": 0,
+  "deadline": null,
+  "officialUrl": "https://maandhan.in/",
+  "criteriaIncomplete": true,
+  "documents": [
+   "Aadhaar Card",
+   "Land Records",
+   "Bank Passbook"
+  ],
+  "applicationProcess": "Apply through the official website or the nearest designated office / bank branch.",
+  "renewalInfo": "",
+  "sourceNote": "Name, department and official portal confirmed; eligibility rules not yet stored — read them on the official site",
+  "verified": false,
+  "lastVerified": "2026-10-18",
+  "occupations": [
+   "Farmer"
+  ]
+ },
+ {
+  "id": "gov_pmayg",
+  "type": "government",
+  "level": "Central",
+  "theme": "Housing",
+  "audiences": [
+   "Rural households"
+  ],
+  "name": "Pradhan Mantri Awas Yojana – Gramin (PMAY-G)",
+  "provider": "Ministry of Rural Development, Government of India",
+  "subtype": "Housing assistance for rural families",
+  "popular": true,
+  "description": "Assistance to build a pucca house for rural families who are houseless or live in a kutcha / dilapidated house. Beneficiaries are identified from government survey lists (SECC 2011 / Awaas+), and confirmed by the Gram Sabha.",
+  "benefits": "₹1.20 lakh in plain areas and ₹1.30 lakh in hilly states, difficult areas and Integrated Action Plan districts, released in instalments as construction progresses. Plus ₹12,000 for a toilet (Swachh Bharat Mission-Gramin / MGNREGA funding) and 90 days (95 in hilly/difficult areas) of paid unskilled labour for building your own house.",
+  "amountLabel": "₹1.20 lakh (plains) / ₹1.30 lakh (hilly areas)",
+  "amountValue": 120000,
+  "deadline": null,
+  "officialUrl": "https://pmayg.nic.in/",
+  "criteriaIncomplete": true,
+  "documents": [
+   "Aadhaar Card",
+   "Job Card (if you have one)",
+   "Bank Passbook (Aadhaar-seeded account)",
+   "Proof of land / house site"
+  ],
+  "applicationProcess": "Ask your Gram Panchayat whether your family is on the Awaas+ / SECC list; selected families are approved by the Gram Sabha and get funds in stages into their bank account.",
+  "renewalInfo": "Paid in instalments linked to construction progress.",
+  "sourceNote": "Ministry of Rural Development answers in Parliament (eparlib.nic.in), PIB documents on PMAY-G (2021-2025)",
+  "verified": true,
+  "lastVerified": "2026-10-18",
+  "residenceAreas": [
+   "Rural"
+  ],
+  "excludedFlags": [
+   "ownsPuccaHouse"
+  ],
+  "specialConditions": [
+   "Selection is from government survey lists (SECC 2011 / Awaas+) — you cannot qualify just by filling a form, so check with your Gram Panchayat whether your household is on the list.",
+   "A family that already owns a pucca house is not eligible."
+  ]
+ },
+ {
+  "id": "gov_pmayu",
+  "type": "government",
+  "level": "Central",
+  "theme": "Housing",
+  "audiences": [
+   "Urban households"
+  ],
+  "name": "Pradhan Mantri Awas Yojana – Urban 2.0 (PMAY-U)",
+  "provider": "Ministry of Housing & Urban Affairs, Government of India",
+  "subtype": "Housing assistance for urban families",
+  "popular": true,
+  "description": "PMAY-Urban 2.0 (from 1 September 2024) helps urban families who do not own a pucca house to build, buy or rent a home, through four routes: beneficiary-led construction, affordable housing in partnership, affordable rental housing and an interest subsidy on home loans.",
+  "benefits": "Up to ₹2.5 lakh for families with annual income up to ₹3 lakh who build a house on their own land (BLC) or buy a flat in an affordable housing project (AHP). An interest subsidy on home loans is available for EWS, LIG and MIG households with annual income up to ₹3 lakh, ₹6 lakh and ₹9 lakh respectively.",
+  "amountLabel": "Up to ₹2.5 lakh help (EWS) or a home-loan interest subsidy",
+  "amountValue": 250000,
+  "deadline": null,
+  "officialUrl": "https://pmay-urban.gov.in/",
+  "criteriaIncomplete": false,
+  "documents": [
+   "Aadhaar Card",
+   "Income proof / Income Certificate",
+   "Bank Passbook (Aadhaar-seeded account)",
+   "Proof of land ownership (for the construction route)"
+  ],
+  "applicationProcess": "Check your route and apply on the PMAY-Urban 2.0 portal (pmaymis.gov.in), or through your urban local body or the bank / housing finance company giving the loan.",
+  "renewalInfo": "One-time assistance per household.",
+  "sourceNote": "Ministry of Housing & Urban Affairs — PMAY-U 2.0 eligibility page on pmaymis.gov.in; PIB and Parliament answers (eparlib.nic.in)",
+  "verified": true,
+  "lastVerified": "2026-10-18",
+  "residenceAreas": [
+   "Urban"
+  ],
+  "maxIncome": 900000,
+  "excludedFlags": [
+   "ownsPuccaHouse"
+  ],
+  "requiresIncomeCertificate": true,
+  "specialConditions": [
+   "Income limits differ by route: up to ₹3 lakh a year for the construction and affordable-housing routes (EWS); up to ₹3 / ₹6 / ₹9 lakh (EWS / LIG / MIG) for the home-loan interest subsidy.",
+   "Your family must not own a pucca house anywhere in India.",
+   "Once you choose a route on the portal, you cannot change it later."
+  ]
+ },
+ {
+  "id": "gov_ujjwala",
+  "type": "government",
+  "level": "Central",
+  "theme": "Food, Power & Transport",
+  "audiences": [
+   "Women"
+  ],
+  "name": "Pradhan Mantri Ujjwala Yojana (PMUY)",
+  "provider": "Ministry of Petroleum & Natural Gas, Government of India",
+  "subtype": "LPG connection",
+  "popular": true,
+  "description": "Free LPG connections for women from eligible poor households.",
+  "benefits": "Benefit amounts, interest rates and limits are revised from time to time — see the official website for the current figures.",
+  "amountLabel": "See official website",
+  "amountValue": 0,
+  "deadline": null,
+  "officialUrl": "https://www.pmuy.gov.in/",
+  "criteriaIncomplete": true,
+  "documents": [
+   "Aadhaar Card",
+   "Ration Card",
+   "Bank Passbook",
+   "Passport-size Photograph"
+  ],
+  "applicationProcess": "Apply at your nearest LPG distributor or on pmuy.gov.in.",
+  "renewalInfo": "",
+  "sourceNote": "Name, department and official portal confirmed; eligibility rules not yet stored — read them on the official site",
+  "verified": false,
+  "lastVerified": "2026-10-18",
+  "genders": [
+   "Female"
+  ]
+ },
+ {
+  "id": "gov_pmjdy",
+  "type": "government",
+  "level": "Central",
+  "theme": "Banking, Insurance & Pensions",
+  "audiences": [
+   "Everyone"
+  ],
+  "name": "Pradhan Mantri Jan Dhan Yojana (PMJDY)",
+  "provider": "Department of Financial Services, Government of India",
+  "subtype": "Bank account",
+  "popular": false,
+  "description": "Basic bank account with a RuPay debit card and accident insurance, for people without a bank account.",
+  "benefits": "Benefit amounts, interest rates and limits are revised from time to time — see the official website for the current figures.",
+  "amountLabel": "See official website",
+  "amountValue": 0,
+  "deadline": null,
+  "officialUrl": "https://pmjdy.gov.in/",
+  "criteriaIncomplete": true,
+  "documents": [
+   "Aadhaar Card (or other ID)"
+  ],
+  "applicationProcess": "Open an account at any bank branch or Bank Mitra outlet.",
+  "renewalInfo": "",
+  "sourceNote": "Name, department and official portal confirmed; eligibility rules not yet stored — read them on the official site",
+  "verified": false,
+  "lastVerified": "2026-10-18"
+ },
+ {
+  "id": "gov_ssy",
+  "type": "government",
+  "level": "Central",
+  "theme": "Women & Child Welfare",
+  "audiences": [
+   "Girl children",
+   "Families"
+  ],
+  "name": "Sukanya Samriddhi Yojana",
+  "provider": "Ministry of Finance (National Savings Institute), Government of India",
+  "subtype": "Savings scheme",
+  "popular": false,
+  "description": "A small-savings account for the future education and marriage expenses of a girl child, opened by a parent or guardian.",
+  "benefits": "Benefit amounts, interest rates and limits are revised from time to time — see the official website for the current figures.",
+  "amountLabel": "See official website",
+  "amountValue": 0,
+  "deadline": null,
+  "officialUrl": "https://www.nsiindia.gov.in/",
+  "criteriaIncomplete": true,
+  "documents": [
+   "Girl child's Birth Certificate",
+   "Parent / guardian Aadhaar Card",
+   "Parent / guardian Photograph"
+  ],
+  "applicationProcess": "Open the account at a post office or authorised bank branch.",
+  "renewalInfo": "",
+  "sourceNote": "Name, department and official portal confirmed; eligibility rules not yet stored — read them on the official site",
+  "verified": false,
+  "lastVerified": "2026-10-18",
+  "genders": [
+   "Female"
+  ]
+ },
+ {
+  "id": "gov_pmmvy",
+  "type": "government",
+  "level": "Central",
+  "theme": "Women & Child Welfare",
+  "audiences": [
+   "Women"
+  ],
+  "name": "Pradhan Mantri Matru Vandana Yojana (PMMVY)",
+  "provider": "Ministry of Women & Child Development, Government of India",
+  "subtype": "Maternity benefit",
+  "popular": false,
+  "description": "Cash support to pregnant and breastfeeding women for nutrition and rest around childbirth.",
+  "benefits": "Benefit amounts, interest rates and limits are revised from time to time — see the official website for the current figures.",
+  "amountLabel": "See official website",
+  "amountValue": 0,
+  "deadline": null,
+  "officialUrl": "https://pmmvy.wcd.gov.in/",
+  "criteriaIncomplete": true,
+  "documents": [
+   "Aadhaar Card",
+   "Mother and Child Protection (MCP) Card",
+   "Bank Passbook"
+  ],
+  "applicationProcess": "Register at your Anganwadi Centre or health facility.",
+  "renewalInfo": "",
+  "sourceNote": "Name, department and official portal confirmed; eligibility rules not yet stored — read them on the official site",
+  "verified": false,
+  "lastVerified": "2026-10-18",
+  "genders": [
+   "Female"
+  ]
+ },
+ {
+  "id": "gov_pmegp",
+  "type": "government",
+  "level": "Central",
+  "theme": "Business, Loans & Self-Employment",
+  "audiences": [
+   "Entrepreneurs",
+   "Unemployed youth"
+  ],
+  "name": "Prime Minister's Employment Generation Programme (PMEGP)",
+  "provider": "Ministry of MSME (KVIC), Government of India",
+  "subtype": "Self-employment subsidy",
+  "popular": true,
+  "description": "A credit-linked subsidy for setting up new micro-enterprises and self-employment ventures.",
+  "benefits": "Benefit amounts, interest rates and limits are revised from time to time — see the official website for the current figures.",
+  "amountLabel": "See official website",
+  "amountValue": 0,
+  "deadline": null,
+  "officialUrl": "https://www.kviconline.gov.in/pmegpeportal/",
+  "criteriaIncomplete": true,
+  "documents": [
+   "Aadhaar Card",
+   "Project Report",
+   "Caste / Category Certificate (if applicable)",
+   "Bank Passbook"
+  ],
+  "applicationProcess": "Apply online on the PMEGP e-portal.",
+  "renewalInfo": "",
+  "sourceNote": "Name, department and official portal confirmed; eligibility rules not yet stored — read them on the official site",
+  "verified": false,
+  "lastVerified": "2026-10-18"
+ },
+ {
+  "id": "gov_mudra",
+  "type": "government",
+  "level": "Central",
+  "theme": "Business, Loans & Self-Employment",
+  "audiences": [
+   "Entrepreneurs",
+   "Small businesses"
+  ],
+  "name": "Pradhan Mantri MUDRA Yojana (PMMY)",
+  "provider": "Ministry of Finance, Government of India",
+  "subtype": "Business loan",
+  "popular": true,
+  "description": "Collateral-free loans for small non-farm businesses, through banks, NBFCs and micro-finance institutions.",
+  "benefits": "Benefit amounts, interest rates and limits are revised from time to time — see the official website for the current figures.",
+  "amountLabel": "See official website",
+  "amountValue": 0,
+  "deadline": null,
+  "officialUrl": "https://www.mudra.org.in/",
+  "criteriaIncomplete": true,
+  "documents": [
+   "Aadhaar Card",
+   "Business proof / plan",
+   "Bank Statement"
+  ],
+  "applicationProcess": "Apply at any bank, NBFC or micro-finance institution.",
+  "renewalInfo": "",
+  "sourceNote": "Name, department and official portal confirmed; eligibility rules not yet stored — read them on the official site",
+  "verified": false,
+  "lastVerified": "2026-10-18"
+ },
+ {
+  "id": "gov_standup",
+  "type": "government",
+  "level": "Central",
+  "theme": "Business, Loans & Self-Employment",
+  "audiences": [
+   "Women",
+   "SC / ST entrepreneurs"
+  ],
+  "name": "Stand-Up India",
+  "provider": "Department of Financial Services, Government of India",
+  "subtype": "Business loan",
+  "popular": false,
+  "description": "Bank loans for first-time entrepreneurs from SC/ST communities and women, to set up new enterprises.",
+  "benefits": "Benefit amounts, interest rates and limits are revised from time to time — see the official website for the current figures.",
+  "amountLabel": "See official website",
+  "amountValue": 0,
+  "deadline": null,
+  "officialUrl": "https://www.standupmitra.in/",
+  "criteriaIncomplete": true,
+  "documents": [
+   "Aadhaar Card",
+   "Caste Certificate (if applicable)",
+   "Project Report"
+  ],
+  "applicationProcess": "Apply through the Stand-Up Mitra portal or a bank branch.",
+  "renewalInfo": "",
+  "sourceNote": "Name, department and official portal confirmed; eligibility rules not yet stored — read them on the official site",
+  "verified": false,
+  "lastVerified": "2026-10-18"
+ },
+ {
+  "id": "gov_svanidhi",
+  "type": "government",
+  "level": "Central",
+  "theme": "Business, Loans & Self-Employment",
+  "audiences": [
+   "Street vendors"
+  ],
+  "name": "PM SVANidhi (street vendors)",
+  "provider": "Ministry of Housing & Urban Affairs, Government of India",
+  "subtype": "Working-capital loan",
+  "popular": false,
+  "description": "Collateral-free working-capital loans for street vendors.",
+  "benefits": "Benefit amounts, interest rates and limits are revised from time to time — see the official website for the current figures.",
+  "amountLabel": "See official website",
+  "amountValue": 0,
+  "deadline": null,
+  "officialUrl": "https://pmsvanidhi.mohua.gov.in/",
+  "criteriaIncomplete": true,
+  "documents": [
+   "Aadhaar Card",
+   "Certificate of Vending / Letter of Recommendation",
+   "Bank Passbook"
+  ],
+  "applicationProcess": "Apply on the PM SVANidhi portal or through your urban local body.",
+  "renewalInfo": "",
+  "sourceNote": "Name, department and official portal confirmed; eligibility rules not yet stored — read them on the official site",
+  "verified": false,
+  "lastVerified": "2026-10-18",
+  "occupations": [
+   "Street vendor"
+  ]
+ },
+ {
+  "id": "gov_pm_vishwakarma",
+  "type": "government",
+  "level": "Central",
+  "theme": "Business, Loans & Self-Employment",
+  "audiences": [
+   "Artisans & craftspeople"
+  ],
+  "name": "PM Vishwakarma",
+  "provider": "Ministry of MSME, Government of India",
+  "subtype": "Artisan support",
+  "popular": false,
+  "description": "Recognition, skill training, toolkit support and credit for traditional artisans and craftspeople.",
+  "benefits": "Benefit amounts, interest rates and limits are revised from time to time — see the official website for the current figures.",
+  "amountLabel": "See official website",
+  "amountValue": 0,
+  "deadline": null,
+  "officialUrl": "https://pmvishwakarma.gov.in/",
+  "criteriaIncomplete": true,
+  "documents": [
+   "Aadhaar Card",
+   "Bank Passbook",
+   "Proof of trade"
+  ],
+  "applicationProcess": "Register on the PM Vishwakarma portal through a Common Service Centre.",
+  "renewalInfo": "",
+  "sourceNote": "Name, department and official portal confirmed; eligibility rules not yet stored — read them on the official site",
+  "verified": false,
+  "lastVerified": "2026-10-18",
+  "occupations": [
+   "Artisan / craftsperson"
+  ]
+ },
+ {
+  "id": "gov_pmkvy",
+  "type": "government",
+  "level": "Central",
+  "theme": "Youth, Jobs & Skills",
+  "audiences": [
+   "Youth",
+   "Unemployed youth"
+  ],
+  "name": "Pradhan Mantri Kaushal Vikas Yojana (PMKVY)",
+  "provider": "Ministry of Skill Development & Entrepreneurship, Government of India",
+  "subtype": "Skill training",
+  "popular": false,
+  "description": "Short-term skill training with certification for young people.",
+  "benefits": "Benefit amounts, interest rates and limits are revised from time to time — see the official website for the current figures.",
+  "amountLabel": "See official website",
+  "amountValue": 0,
+  "deadline": null,
+  "officialUrl": "https://www.pmkvyofficial.org/",
+  "criteriaIncomplete": true,
+  "documents": [
+   "Aadhaar Card",
+   "Education certificates",
+   "Bank Passbook"
+  ],
+  "applicationProcess": "Find a training centre and enrol through the PMKVY / Skill India portal.",
+  "renewalInfo": "",
+  "sourceNote": "Name, department and official portal confirmed; eligibility rules not yet stored — read them on the official site",
+  "verified": false,
+  "lastVerified": "2026-10-18"
+ },
+ {
+  "id": "gov_nrlm",
+  "type": "government",
+  "level": "Central",
+  "theme": "Rural Livelihood",
+  "audiences": [
+   "Rural women"
+  ],
+  "name": "DAY-NRLM (self-help groups & Lakhpati Didi)",
+  "provider": "Ministry of Rural Development, Government of India",
+  "subtype": "Livelihood mission",
+  "popular": false,
+  "description": "Organises rural women into self-help groups, with training, bank credit and livelihood support.",
+  "benefits": "Benefit amounts, interest rates and limits are revised from time to time — see the official website for the current figures.",
+  "amountLabel": "See official website",
+  "amountValue": 0,
+  "deadline": null,
+  "officialUrl": "https://aajeevika.gov.in/",
+  "criteriaIncomplete": true,
+  "documents": [
+   "Aadhaar Card",
+   "Bank Passbook"
+  ],
+  "applicationProcess": "Contact your Gram Panchayat or block-level livelihood mission office to join or form a self-help group.",
+  "renewalInfo": "",
+  "sourceNote": "Name, department and official portal confirmed; eligibility rules not yet stored — read them on the official site",
+  "verified": false,
+  "lastVerified": "2026-10-18",
+  "genders": [
+   "Female"
+  ],
+  "residenceAreas": [
+   "Rural"
+  ]
+ },
+ {
+  "id": "gov_nsap",
+  "type": "government",
+  "level": "Central",
+  "theme": "Senior Citizens & Pensions",
+  "audiences": [
+   "Senior citizens",
+   "Widows",
+   "Persons with disabilities"
+  ],
+  "name": "National Social Assistance Programme (old-age, widow & disability pensions)",
+  "provider": "Ministry of Rural Development, Government of India",
+  "subtype": "Social pension",
+  "popular": false,
+  "description": "Monthly pensions for elderly, widowed and disabled people from poor households.",
+  "benefits": "Benefit amounts, interest rates and limits are revised from time to time — see the official website for the current figures.",
+  "amountLabel": "See official website",
+  "amountValue": 0,
+  "deadline": null,
+  "officialUrl": "https://nsap.nic.in/",
+  "criteriaIncomplete": true,
+  "documents": [
+   "Aadhaar Card",
+   "Age / Disability / Widow proof",
+   "BPL status proof",
+   "Bank Passbook"
+  ],
+  "applicationProcess": "Apply through your Gram Panchayat or urban local body.",
+  "renewalInfo": "",
+  "sourceNote": "Name, department and official portal confirmed; eligibility rules not yet stored — read them on the official site",
+  "verified": false,
+  "lastVerified": "2026-10-18"
+ },
+ {
+  "id": "gov_anna_bhagya",
+  "type": "government",
+  "level": "Karnataka",
+  "theme": "Food, Power & Transport",
+  "audiences": [
+   "Ration-card households"
+  ],
+  "name": "Anna Bhagya (food security — Karnataka)",
+  "provider": "Department of Food, Civil Supplies & Consumer Affairs, Government of Karnataka",
+  "subtype": "Food security",
+  "popular": true,
+  "description": "Subsidised / free foodgrain for eligible ration-card households in Karnataka.",
+  "benefits": "Benefit amounts, interest rates and limits are revised from time to time — see the official website for the current figures.",
+  "amountLabel": "See official website",
+  "amountValue": 0,
+  "deadline": null,
+  "officialUrl": "https://ahara.kar.nic.in/",
+  "criteriaIncomplete": true,
+  "documents": [
+   "Ration Card",
+   "Aadhaar Card"
+  ],
+  "applicationProcess": "Eligible households receive it through fair-price shops on their ration card.",
+  "renewalInfo": "",
+  "sourceNote": "Name, department and official portal confirmed; eligibility rules not yet stored — read them on the official site",
+  "verified": false,
+  "lastVerified": "2026-10-18",
+  "states": [
+   "Karnataka"
+  ],
+  "rationCards": [
+   "AAY",
+   "BPL"
+  ]
+ },
+ {
+  "id": "gov_sandhya_suraksha",
+  "type": "government",
+  "level": "Karnataka",
+  "theme": "Senior Citizens & Pensions",
+  "audiences": [
+   "Senior citizens"
+  ],
+  "name": "Sandhya Suraksha Yojane (old-age pension — Karnataka)",
+  "provider": "Government of Karnataka (Revenue / Social Security Pensions)",
+  "subtype": "Social pension",
+  "popular": false,
+  "description": "Monthly pension for senior citizens from poor families in Karnataka.",
+  "benefits": "Benefit amounts, interest rates and limits are revised from time to time — see the official website for the current figures.",
+  "amountLabel": "See official website",
+  "amountValue": 0,
+  "deadline": null,
+  "officialUrl": "https://sevasindhu.karnataka.gov.in/",
+  "criteriaIncomplete": true,
+  "documents": [
+   "Aadhaar Card",
+   "Age proof",
+   "Income / BPL proof",
+   "Bank Passbook"
+  ],
+  "applicationProcess": "Apply on Seva Sindhu or at a Karnataka One / Grama One / Bapuji Seva Kendra.",
+  "renewalInfo": "",
+  "sourceNote": "Name, department and official portal confirmed; eligibility rules not yet stored — read them on the official site",
+  "verified": false,
+  "lastVerified": "2026-10-18",
+  "states": [
+   "Karnataka"
+  ],
+  "minAge": 60
+ },
+ {
+  "id": "gov_manaswini",
+  "type": "government",
+  "level": "Karnataka",
+  "theme": "Women & Child Welfare",
+  "audiences": [
+   "Women"
+  ],
+  "name": "Manaswini (pension for women — Karnataka)",
+  "provider": "Department of Women & Child Development, Government of Karnataka",
+  "subtype": "Social pension",
+  "popular": false,
+  "description": "Monthly financial assistance for eligible unmarried and destitute women in Karnataka.",
+  "benefits": "Benefit amounts, interest rates and limits are revised from time to time — see the official website for the current figures.",
+  "amountLabel": "See official website",
+  "amountValue": 0,
+  "deadline": null,
+  "officialUrl": "https://sevasindhu.karnataka.gov.in/",
+  "criteriaIncomplete": true,
+  "documents": [
+   "Aadhaar Card",
+   "Age proof",
+   "Income proof",
+   "Bank Passbook"
+  ],
+  "applicationProcess": "Apply on Seva Sindhu or at a Karnataka One / Grama One / Bapuji Seva Kendra.",
+  "renewalInfo": "",
+  "sourceNote": "Name, department and official portal confirmed; eligibility rules not yet stored — read them on the official site",
+  "verified": false,
+  "lastVerified": "2026-10-18",
+  "states": [
+   "Karnataka"
+  ],
+  "genders": [
+   "Female"
+  ]
+ },
+ {
+  "id": "gov_mathru_poorna",
+  "type": "government",
+  "level": "Karnataka",
+  "theme": "Women & Child Welfare",
+  "audiences": [
+   "Women"
+  ],
+  "name": "Mathru Poorna (nutrition for mothers — Karnataka)",
+  "provider": "Department of Women & Child Development, Government of Karnataka",
+  "subtype": "Nutrition support",
+  "popular": false,
+  "description": "A nutritious meal for pregnant and breastfeeding women at Anganwadi centres in Karnataka.",
+  "benefits": "Benefit amounts, interest rates and limits are revised from time to time — see the official website for the current figures.",
+  "amountLabel": "See official website",
+  "amountValue": 0,
+  "deadline": null,
+  "officialUrl": "https://sevasindhu.karnataka.gov.in/",
+  "criteriaIncomplete": true,
+  "documents": [
+   "Mother and Child Protection (MCP) Card",
+   "Aadhaar Card"
+  ],
+  "applicationProcess": "Register at your local Anganwadi centre.",
+  "renewalInfo": "",
+  "sourceNote": "Name, department and official portal confirmed; eligibility rules not yet stored — read them on the official site",
+  "verified": false,
+  "lastVerified": "2026-10-18",
+  "states": [
+   "Karnataka"
+  ],
+  "genders": [
+   "Female"
+  ]
+ }
+]
