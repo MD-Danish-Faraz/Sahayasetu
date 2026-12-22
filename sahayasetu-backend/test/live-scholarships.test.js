@@ -73,7 +73,7 @@ test('card renders a checked status from a source but keeps unknown records hone
   vm.runInContext(code,ctx);
   const [s]=attachSourceData([scheme],[item()],now);
   assert.match(ctx.freshnessInfo(s).text,/Status checked.*ScholarKhoj/);
-  assert.match(ctx.applicationStatusBadge(s),/Applications open/);
+  assert.match(ctx.applicationStatusBadge(s),/>Open</);
   assert.match(ctx.deadlineInfo(s).text,/31 Dec 2026/);
   assert.doesNotMatch(ctx.deadlineInfo(s).text,/not confirmed/);
   assert.equal(ctx.freshnessInfo(scheme).text,'Status not confirmed');
