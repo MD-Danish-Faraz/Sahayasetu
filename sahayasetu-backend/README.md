@@ -48,3 +48,6 @@ upload scanning (file-type + executable checks, optional ClamAV) · institution-
 `auth/*` (register, login, forgot/reset-password, me, me/export, 2fa/*) · `profile` · `schemes` (filters: type, theme, scope, audience, gender=women|men, state,
 category, exam, status, popular, q, sort; plus `/:id`, `/:id/similar`, admin `/admin/import`, `/admin/stale`) · `eligibility/check` · `saved` · `applications` ·
 `track?referenceId=&email=` (public) · `documents` (status, upload, admin verify/reject) · `notifications` · `testimonials` · `feedback` · `admin/*`.
+
+## Scholarship automation
+See [SCHOLARSHIP-AUTOMATION.md](SCHOLARSHIP-AUTOMATION.md) for scheduled source checks, the admin review queue, and optional trusted deadline updates.

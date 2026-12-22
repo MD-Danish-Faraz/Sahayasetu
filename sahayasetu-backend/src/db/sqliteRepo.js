@@ -114,7 +114,46 @@ const setSchemeActive = async (id, a) => { db.prepare('UPDATE schemes SET active
 const deleteScheme = async id => { db.prepare('DELETE FROM schemes WHERE id=?').run(id); };
 const schemeCount = async () => one('SELECT COUNT(*) AS c FROM schemes').c;
 async function bulkUpsertSchemes(list) { let created = 0, updated = 0; for (const s of list) { const id = s.id || uuid(); if (one('SELECT id FROM schemes WHERE id=?', id)) { await updateScheme(id, s); updated++; } else { await createScheme({ ...s, id }); created++; } } return { created, updated }; }
-async function listStaleSchemes(days) { const cut = new Date(Date.now() - days * 864e5).toISOString().slice(0, 10); return db.prepare('SELECT * FROM schemes WHERE active=1 AND (last_verified IS NULL OR last_verified < ?) ORDER BY last_verified ASC').all(cut).map(mapScheme); }
+async function listStaleSchemes(days) { const cut = new Date(Date.now() - days * 864e5).toISOString().slice(0, 10); return db.prepare('SELECT * FROM schemes WHERE active=1 AND (verified=0 OR last_verified IS NULL OR last_verified < ?) ORDER BY last_verified ASC').all(cut).map(mapScheme); }
+
+// ---------- SCHOLARSHIP SOURCE UPDATES ----------
+const { FIELDS, validatePatch, matchesBefore } = require('../automation/changes');
+const mapUpdate = r => ({ id: r.id, schemeId: r.scheme_id, name: r.name,
+  expectedUrl: r.expected_url, sourceUrl: r.source_url, evidence: r.evidence,
+  before: PJ(r.before_values), after: PJ(r.after_values), status: r.status,
+  checkedAt: r.checked_at, decidedAt: r.decided_at, decidedBy: r.decided_by });
+async function storeScholarshipUpdate(p) {
+  validatePatch(p.after);
+  return db.prepare('INSERT INTO scholarship_updates (id,scheme_id,expected_url,source_url,evidence,before_values,after_values) VALUES (?,?,?,?,?,?,?) ON CONFLICT(id) DO NOTHING')
+    .run(p.id,p.schemeId,p.expectedUrl,p.sourceUrl,p.evidence,J(p.before),J(p.after)).changes === 1;
+}
+const listScholarshipUpdates = async () => db.prepare(
+  "SELECT u.*, s.name FROM scholarship_updates u JOIN schemes s ON s.id=u.scheme_id ORDER BY CASE WHEN u.status='pending' THEN 0 ELSE 1 END, u.checked_at DESC LIMIT 200").all().map(mapUpdate);
+async function decideScholarshipUpdate(id, action, actor) {
+  if (!['approve','reject'].includes(action)) throw new Error('Invalid decision');
+  return db.transaction(() => {
+    const row = one('SELECT * FROM scholarship_updates WHERE id=?', id);
+    if (!row) return 'missing';
+    if (row.status !== 'pending') return row.status;
+    const p = mapUpdate(row);
+    let state = 'rejected';
+    if (action === 'approve') {
+      validatePatch(p.after);
+      const scheme = one('SELECT * FROM schemes WHERE id=?', p.schemeId);
+      if (!matchesBefore(scheme && mapScheme(scheme), p)) state = 'conflict';
+      else {
+        const keys = Object.keys(p.after);
+        db.prepare('UPDATE schemes SET ' + keys.map(k => FIELDS[k] + '=?').join(',') + ', updated_at=? WHERE id=?')
+          .run(...keys.map(k => p.after[k]), now(), p.schemeId);
+        state = 'applied';
+      }
+    }
+    db.prepare('UPDATE scholarship_updates SET status=?,decided_at=?,decided_by=? WHERE id=?').run(state,now(),actor.name,id);
+    db.prepare('INSERT INTO audit_log (id,actor_id,actor_name,action,target_type,target_id,details,created_at) VALUES (?,?,?,?,?,?,?,?)')
+      .run(uuid(),actor.id || null,actor.name,'scholarship.sync.' + state,'scheme',p.schemeId,J({ before: p.before, after: p.after, sourceUrl: p.sourceUrl, proposalId: id }),now());
+    return state;
+  }).immediate();
+}
 
 // ---------- SAVED ----------
 const mapSaved = r => ({ id: r.id, userId: r.user_id, schemeId: r.scheme_id, savedAt: r.saved_at });
@@ -195,6 +234,7 @@ const listStudentsWithProfiles = async () => db.prepare("SELECT * FROM users WHE
 module.exports = { init, createUser, getUserByEmail, getUserById, getUserByReferralCode, countReferrals, updateUserPassword, updateUserProfileMeta, setEmailVerified, setTotpSecret, setTotpEnabled, deleteUser,
   createEmailVerificationToken, consumeEmailVerificationToken, getProfileByUserId, upsertProfile,
   listSchemes, getSchemeById, createScheme, updateScheme, setSchemeActive, deleteScheme, schemeCount, bulkUpsertSchemes, listStaleSchemes,
+  storeScholarshipUpdate, listScholarshipUpdates, decideScholarshipUpdate,
   listSavedByUser, saveScheme, unsaveScheme, listApplicationsByUser, listApplicationsForAdmin, getApplicationById, getApplicationByUserScheme, findApplicationByReference,
   createApplication, updateApplicationStatus, getApplicationHistory, deleteApplication,
   listDocumentsByUserScheme, listDocumentsByUser, getDocument, getDocumentById, upsertDocumentStatus, attachFileToDocument, setDocumentVerified, setDocumentRejected,

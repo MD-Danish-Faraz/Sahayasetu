@@ -1,6 +1,6 @@
 // Weekly "matches" email + deadline reminders (email and WhatsApp).
 const db = require('../db'), { evaluateAllSchemes } = require('../utils/eligibilityEngine'), { sendMail } = require('./mailer'), { sendWhatsApp } = require('./whatsapp');
-const daysUntil = iso => iso ? Math.round((new Date(iso) - new Date(new Date().toDateString())) / 86400000) : null;
+const { daysUntil } = require('../utils/availability');
 async function runDigest({ kind = 'weekly' } = {}) {
   const schemes = await db.listSchemes({ activeOnly: true }), students = await db.listStudentsWithProfiles();
   let emails = 0, whatsapps = 0;

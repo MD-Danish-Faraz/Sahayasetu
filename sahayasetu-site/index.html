@@ -420,7 +420,9 @@ function $all(sel,root){return Array.from((root||document).querySelectorAll(sel)
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function fmtINR(n){ if(n==null||n==='') return '—'; n=Number(n); return '₹'+n.toLocaleString('en-IN'); }
 function fmtDate(iso){ if(!iso) return '—'; const d=new Date(iso+'T00:00:00'); if(isNaN(d)) return iso; return d.toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'}); }
-function daysUntil(iso){ if(!iso) return null; const d=new Date(iso+'T00:00:00'); const now=new Date(); now.setHours(0,0,0,0); return Math.round((d-now)/86400000); }
+function indiaDate(now=new Date()){ const p=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Kolkata',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(now); const get=t=>p.find(x=>x.type===t).value; return get('year')+'-'+get('month')+'-'+get('day'); }
+function daysUntil(iso){ if(typeof iso!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(iso)) return null; const d=new Date(iso+'T00:00:00Z'); if(!Number.isFinite(d.getTime())||d.toISOString().slice(0,10)!==iso) return null; return (d.getTime()-Date.parse(indiaDate()+'T00:00:00Z'))/86400000; }
+function schemeAvailability(s){ const d=daysUntil(s.deadline); return d===null?'unknown':d<0?'closed':'open'; }
 function uid(prefix){ return (prefix||'id')+'_'+Math.random().toString(36).slice(2,9)+Date.now().toString(36); }
 async function sha256(text){
   try{
@@ -576,6 +578,8 @@ const Api = {
   totpDisable: (code)=>apiRequest('/auth/2fa/disable',{method:'POST',body:{code}}),
   similarSchemes: (id)=>apiRequest('/schemes/'+id+'/similar'),
   staleSchemes: (days)=>apiRequest('/schemes/admin/stale?days='+(days||90)),
+  sourceUpdates: ()=>apiRequest('/schemes/admin/source-updates'),
+  decideSourceUpdate: (id,decision)=>apiRequest('/schemes/admin/source-updates/'+encodeURIComponent(id)+'/decision',{method:'POST',body:{decision}}),
   importSchemesCsv: (csv,dryRun)=>apiRequest('/schemes/admin/import',{method:'POST',body:{csv,dryRun:!!dryRun}}),
   listTestimonials: ()=>apiRequest('/testimonials'),
   submitTestimonial: (quote,schemeId)=>apiRequest('/testimonials',{method:'POST',body:{quote,schemeId}}),
@@ -1449,13 +1453,15 @@ function emptyStateHTML(title,sub){
 }
 function deadlineInfo(s){
   const d = daysUntil(s.deadline);
-  if(s.deadline==null) return {text:'Rolling / no fixed deadline', closed:false, urgent:false};
-  if(d<0) return {text:`Closed on ${fmtDate(s.deadline)}`, closed:true, urgent:false};
-  return {text:`${fmtDate(s.deadline)} · ${d} day${d===1?'':'s'} left`, closed:false, urgent:d<=10};
+  if(d===null) return {text:'Deadline not confirmed — check official site', closed:false, urgent:false, unknown:true};
+  const note = s.verified ? '' : ' (unverified date)';
+  if(d<0) return {text:`Listed deadline passed: ${fmtDate(s.deadline)}${note}`, closed:true, urgent:false};
+  return {text:`${fmtDate(s.deadline)} · ${d===0?'due today':d+' day'+(d===1?'':'s')+' left'}${note}`, closed:false, urgent:d<=10};
 }
 function freshnessInfo(s){
-  if(!s.lastVerified) return {stale:true, text:'Not yet verified'};
-  const days = Math.round((new Date() - new Date(String(s.lastVerified).slice(0,10)+'T00:00:00'))/86400000);
+  if(!s.verified || !s.lastVerified) return {stale:true, text:'Not yet verified'};
+  const age = daysUntil(String(s.lastVerified).slice(0,10));
+  const days = age===null ? Infinity : -age;
   return { stale: days>90, days, text: days<=0? 'Verified today' : days===1? 'Verified yesterday' : 'Verified '+days+' days ago' };
 }
 function toneOf(s){ if(s.level==='Karnataka') return 'orange'; if(s.type==='government') return 'green'; if(s.level==='Private') return 'purple'; return 'blue'; }
@@ -1473,7 +1479,7 @@ function schemeCardHTML(s, evalResult){
           ${s.level? `<span class="badge badge-tone-soft">${esc(s.level==='Other State'?'State':s.level)}</span>`:''}
           ${s.verified? `<span class="badge badge-match" title="Checked against an official government source">${icon('check')} Official-source verified</span>`:''}
           ${s.popular? `<span class="badge badge-popular">${icon('spark')} Popular</span>`:''}
-          ${dl.closed? `<span class="badge badge-nomatch">Closed</span>`: dl.urgent? `<span class="badge badge-verify">Closing soon</span>`:''}
+          ${dl.closed? `<span class="badge badge-nomatch">Deadline passed</span>`: dl.urgent? `<span class="badge badge-verify">Deadline soon</span>`:''}
         </div>
         <h3 style="font-size:1.04rem;margin-bottom:3px;">${esc(s.name)}</h3>
         <div class="scheme-provider">${esc(s.provider)}</div>
@@ -2002,7 +2008,7 @@ function schemeDetailsView(id){
             ${s.theme? `<span class="badge badge-tone">${esc(s.theme)}</span>`:''}
             ${s.level? `<span class="badge badge-neutral">${esc(s.level==='Other State'?'State government':s.level+(s.level==='Private'?'':' government'))}</span>`:''}
             ${s.popular? `<span class="badge badge-popular">${icon('spark')} Popular</span>`:''}
-            ${dl.closed? `<span class="badge badge-nomatch">Closed</span>`:''}
+            ${dl.closed? `<span class="badge badge-nomatch">Deadline passed</span>`:''}
           </div>
           <h1 style="font-size:1.9rem;">${esc(s.name)}</h1>
           <p class="small">${esc(s.provider)}</p>
@@ -2022,7 +2028,7 @@ function schemeDetailsView(id){
           ${s.verified? `<span class="badge badge-match">${icon('check')} Checked against an official source</span>` : `<span class="badge badge-verify">${icon('warn')} Confirm details on the official site</span>`}
         </div>
         <p class="small" style="margin:10px 0 4px;"><strong>Where this comes from:</strong> ${esc(s.sourceNote||'Public official sources')}</p>
-        <p class="small muted" style="margin:0 0 10px;">Last checked: ${fmtDate(s.lastVerified)} · Amounts, limits and rules change — always confirm on the official website before applying.</p>
+        <p class="small muted" style="margin:0 0 10px;">Last fully verified: ${s.verified?fmtDate(s.lastVerified):'Not yet confirmed'} · Amounts, limits and rules change — always confirm on the official website before applying.</p>
         <div class="flex-gap"><a class="btn btn-outline btn-sm" href="${escapeAttr(s.officialUrl)}" target="_blank" rel="noopener">Open official website ${icon('external')}</a><button class="btn btn-ghost btn-sm" onclick="openReportModal('${s.id}')">${icon('warn')} Report an error</button></div>
       </div>
 
@@ -2095,7 +2101,7 @@ function schemeDetailsView(id){
           <h3>Application &amp; source</h3>
           <p class="small"><strong>How to apply:</strong> ${esc(s.applicationProcess||'See official website.')}</p>
           <p class="small"><strong>Official source:</strong> ${esc(s.provider)}</p>
-          <p class="small muted">Last verified: ${fmtDate(s.lastVerified)}</p>
+          <p class="small muted">Last fully verified: ${s.verified?fmtDate(s.lastVerified):'Not yet confirmed'}</p>
           <div class="flex-gap" style="margin-top:14px;">
             <a class="btn btn-gold" href="${escapeAttr(s.officialUrl)}" target="_blank" rel="noopener">Apply on Official Website</a>
             ${App.user? `<button class="btn btn-outline" id="track-app-btn">${application? 'Update application status':'Track this application'}</button>`:''}
@@ -2229,7 +2235,7 @@ function exploreView(){
           ${sel('ex-state','State',STATES,f.state,'Any state')}
           ${sel('ex-category','Social category',CATEGORIES,f.category,'Any category')}
           <div class="field" style="margin-bottom:0;"><label for="ex-income">Max. family income up to (₹)</label><input type="number" id="ex-income" placeholder="e.g. 300000" value="${escapeAttr(f.maxIncome)}"></div>
-          ${sel('ex-status','Deadline',[['open','Open / ongoing'],['closed','Closed']],f.status==='all'?'':f.status,'Open &amp; closed')}
+          ${sel('ex-status','Deadline',[['open','Deadline not passed'],['closed','Deadline passed'],['unknown','Date unknown']],f.status==='all'?'':f.status,'All deadline states')}
         </div>
         ${showStudent? `<div class="grid grid-4" style="margin-top:14px;">
           ${sel('ex-level','Education level',EDU_LEVELS,f.level,'Any level')}
@@ -2267,7 +2273,7 @@ function applyExploreFilters(){
   if(f.exam) list = list.filter(s=> (s.examTags||[]).includes(f.exam));
   if(f.maxIncome) list = list.filter(s=> s.maxIncome==null || s.maxIncome>=Number(f.maxIncome));
   if(f.popularOnly) list = list.filter(s=>s.popular);
-  if(f.status!=='all') list = list.filter(s=>{ const d=daysUntil(s.deadline); const closed = d!=null && d<0; return f.status==='closed'? closed : !closed; });
+  if(f.status!=='all') list = list.filter(s=>schemeAvailability(s)===f.status);
   let evalMap=null;
   if(f.sort==='relevance' && App.profile){ evalMap = {}; evaluateAllSchemes(App.profile, list).forEach(e=>evalMap[e.scheme.id]=e); }
   const far = new Date('2999-01-01');
@@ -2706,7 +2712,7 @@ function openSchemeEditor(id){
   const d = s || {
     name:'', provider:'', type:'scholarship', subtype:'', fieldOfStudy:null, description:'', benefits:'',
     amountLabel:'', amountValue:0, deadline:null, officialUrl:'', documents:[], applicationProcess:'',
-    renewalInfo:'', lastVerified:new Date().toISOString().slice(0,10), active:true,
+    renewalInfo:'', lastVerified:null, verified:false, sourceNote:'', active:true,
     states:null, courses:null, educationLevels:null, categories:null, genders:null, disabilityRequired:null,
     minAge:null, maxAge:null, minPercentage:null, minCGPA:null, maxIncome:null, requiresIncomeCertificate:false,
     specialFlags:null, specialConditions:[], hostelStatus:null, employmentStatus:null, collegeTypes:null, yearOfStudy:null,
@@ -2762,7 +2768,9 @@ function openSchemeEditor(id){
         <div class="field"><label for="sf-docs">Required documents (comma separated)</label><textarea id="sf-docs" rows="2">${esc(arrToCsv(d.documents))}</textarea></div>
         <div class="field"><label for="sf-process">Application process</label><textarea id="sf-process" rows="2">${esc(d.applicationProcess||'')}</textarea></div>
         <div class="field"><label for="sf-renewal">Renewal information</label><input type="text" id="sf-renewal" value="${escapeAttr(d.renewalInfo||'')}"></div>
-        <div class="field"><label for="sf-verified">Last verified date</label><input type="date" id="sf-verified" value="${d.lastVerified||new Date().toISOString().slice(0,10)}"></div>
+        <div class="field"><label for="sf-verified">Last fully verified date</label><input type="date" id="sf-verified" value="${escapeAttr(d.lastVerified||'')}"></div>
+        <div class="field"><label><input type="checkbox" id="sf-verified-flag" ${d.verified?'checked':''}> Full details confirmed against official source</label></div>
+        <div class="field"><label for="sf-source-note">Source / verification note</label><input type="text" id="sf-source-note" value="${escapeAttr(d.sourceNote||'')}"></div>
         <label class="chip-option ${d.active!==false?'checked':''}" style="display:inline-flex;"><input type="checkbox" id="sf-active" ${d.active!==false?'checked':''}> Published (visible to students)</label>
         <div class="flex-gap" style="justify-content:flex-end;margin-top:18px;">
           <button type="button" class="btn btn-outline" id="sf-cancel">Cancel</button>
@@ -2785,13 +2793,14 @@ function openSchemeEditor(id){
       minPercentage: $('#sf-minperc').value? Number($('#sf-minperc').value): null, minCGPA: $('#sf-mincgpa').value? Number($('#sf-mincgpa').value): null,
       maxIncome: $('#sf-maxincome').value? Number($('#sf-maxincome').value): null, requiresIncomeCertificate: $('#sf-reqincome').value==='yes',
       documents: csvToArr($('#sf-docs').value) || [], applicationProcess:$('#sf-process').value.trim(), renewalInfo:$('#sf-renewal').value.trim(),
-      lastVerified: $('#sf-verified').value, active: $('#sf-active').checked,
+      lastVerified: $('#sf-verified').value || null, verified: $('#sf-verified-flag').checked, sourceNote: $('#sf-source-note').value.trim(), active: $('#sf-active').checked,
       specialFlags: d.specialFlags||null, specialConditions: d.specialConditions||[],
       hostelStatus:d.hostelStatus||null, employmentStatus:d.employmentStatus||null, collegeTypes:d.collegeTypes||null, yearOfStudy:d.yearOfStudy||null,
       fieldOfStudy: d.fieldOfStudy||null, popular: !!d.popular,
     };
     if(!body.name || !body.provider){ toast('Name and provider are required.'); return; }
     if(!body.officialUrl){ toast('Official URL is required.'); return; }
+    if(body.verified && (!body.lastVerified || !body.sourceNote)){ toast('A verification date and source note are required.'); return; }
     try{
       if(s){
         const { scheme:updated } = await Api.updateScheme(s.id, body);
@@ -3193,7 +3202,7 @@ function loadQr(text){
 /* ---------- Admin insights: analytics, audit log, testimonials, import, team, freshness ---------- */
 App.insightsTab = App.insightsTab || 'analytics';
 function insightsView(){
-  const tabs = [['analytics','Analytics'],['freshness','Data freshness'],['import','Bulk import'],['testimonials','Stories'],['audit','Audit log'],['team','Team & reminders']];
+  const tabs = [['analytics','Analytics'],['freshness','Data freshness'],...(App.user && !App.user.institution ? [['updates','Source updates']] : []),['import','Bulk import'],['testimonials','Stories'],['audit','Audit log'],['team','Team & reminders']];
   return `
   <section style="padding-top:36px;">
     <div class="wrap">
@@ -3224,9 +3233,36 @@ async function wireInsights(){
         </div>`;
     } else if(tab==='freshness'){
       const r = await Api.staleSchemes(90);
-      body.innerHTML = `<div class="card card-pad"><h3 style="margin-top:0;">${r.count? r.count+' scheme'+(r.count===1?'':'s')+' not re-verified in '+r.days+'+ days' : 'Every scheme was verified in the last '+r.days+' days'}</h3>
+      body.innerHTML = `<div class="card card-pad"><h3 style="margin-top:0;">${r.count? r.count+' scheme'+(r.count===1?'':'s')+' unverified or not rechecked in '+r.days+'+ days' : 'Every scheme was verified in the last '+r.days+' days'}</h3>
         <p class="small">Scholarship amounts and deadlines change each cycle. Re-check each scheme on its official page, then open it in Admin → Edit and update "Last verified date".</p>
-        ${r.schemes.map(s=>`<div class="flex-between small" style="padding:8px 0;border-top:1px solid var(--border-soft);"><span><a href="#/scheme/${s.id}">${esc(s.name)}</a><br><span class="muted">${esc(s.provider)}</span></span><span class="badge badge-verify">Last verified ${fmtDate(s.lastVerified)}</span></div>`).join('')}</div>`;
+        ${r.schemes.map(s=>`<div class="flex-between small" style="padding:8px 0;border-top:1px solid var(--border-soft);"><span><a href="#/scheme/${s.id}">${esc(s.name)}</a><br><span class="muted">${esc(s.provider)}</span></span><span class="badge badge-verify">${s.verified?'Last verified '+fmtDate(s.lastVerified):'Not yet verified'}</span></div>`).join('')}</div>`;
+    } else if(tab==='updates'){
+      const r = await Api.sourceUpdates();
+      const pending = r.updates.filter(x=>x.status==='pending');
+      const history = r.updates.filter(x=>x.status!=='pending');
+      const fieldNames={deadline:'Deadline',amountLabel:'Amount label',amountValue:'Amount (₹)',benefits:'Benefits',applicationProcess:'Application process'};
+      const showValue=v=>v==null?'Not recorded':esc(v);
+      const safeLink=url=>{ try{ const u=new URL(url); return u.protocol==='https:' && !u.username && !u.password ? u.href : null; }catch(e){ return null; } };
+      const updateCard=(u,review)=>{
+        const link=safeLink(u.sourceUrl);
+        return `<div class="card card-pad" style="margin-top:12px;">
+          <div class="flex-between" style="gap:8px;flex-wrap:wrap;"><h3 style="margin:0;">${esc(u.name || u.schemeId)}</h3><span class="badge badge-neutral">${esc(u.status)}</span></div>
+          <p class="small muted">${esc(String(u.checkedAt||'').slice(0,10))}${u.decidedBy?' · '+esc(u.decidedBy):''}</p>
+          ${Object.keys(u.after).map(k=>`<div style="border-top:1px solid var(--border-soft);padding:8px 0;"><strong>${esc(fieldNames[k]||k)}</strong><div class="small muted">Previous: ${showValue(u.before[k])}</div><div class="small">Proposed: ${showValue(u.after[k])}</div></div>`).join('')}
+          <p class="small" style="overflow-wrap:anywhere;">${esc(u.evidence||'')}${link?` · <a href="${escapeAttr(link)}" target="_blank" rel="noopener noreferrer">View source ↗</a>`:''}</p>
+          ${review?`<div class="flex-gap"><button class="btn btn-primary btn-sm" data-sync-id="${escapeAttr(u.id)}" data-sync-decision="approve">Approve</button><button class="btn btn-outline btn-sm" data-sync-id="${escapeAttr(u.id)}" data-sync-decision="reject">Reject</button></div>`:''}
+        </div>`;
+      };
+      body.innerHTML=`<div class="card card-pad"><h3 style="margin-top:0;">${pending.length} update${pending.length===1?'':'s'} awaiting review</h3><p class="small">Open the provider source and compare the proposed values before approving. Only the listed fields will change. Full eligibility verification is separate. The GitHub Actions scholarship update report lists unconfigured sources, errors and newly discovered records.</p>${pending.length?'':'<p class="small muted">No pending source changes. A scheduled job must be configured with permitted sources to populate this list.</p>'}</div>
+        ${pending.map(u=>updateCard(u,true)).join('')}
+        <h3 style="margin-top:28px;">Recent decisions</h3>${history.map(u=>updateCard(u,false)).join('')||'<p class="small muted">No update history yet.</p>'}`;
+      $all('[data-sync-id]',body).forEach(b=>b.onclick=async()=>{
+        if(!confirm((b.dataset.syncDecision==='approve'?'Apply':'Reject')+' this source update?')) return;
+        const buttons=$all('[data-sync-id]',body);
+        buttons.forEach(x=>x.disabled=true);
+        try{ const result=await Api.decideSourceUpdate(b.dataset.syncId,b.dataset.syncDecision); toast('Update '+result.status+'.'); await loadSchemes(); renderRoute(); }
+        catch(e){ toast(e.message); renderRoute(); }
+      });
     } else if(tab==='import'){
       const template = 'name,provider,type,officialUrl,amountLabel,amountValue,deadline,states,educationLevels,categories,courses,maxIncome,minPercentage,documents,applicationProcess,popular\nExample Merit Scholarship,Example Foundation,scholarship,https://example.org/apply,"₹20,000 / year",20000,2026-12-31,Karnataka;Kerala,UG;PG,OBC;SC,Engineering,300000,60,"Income Certificate;Marks Card / Transcript",Apply online on the foundation website,false';
       body.innerHTML = `<div class="card card-pad"><h3 style="margin-top:0;">Bulk import schemes from CSV</h3>

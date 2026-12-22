@@ -1,7 +1,7 @@
 // PostgreSQL repository (production). Same async functions as sqliteRepo.js.
 const fs = require('fs'), path = require('path'), { Pool, types } = require('pg'), { v4: uuid } = require('uuid');
 types.setTypeParser(1082, v => v); // keep DATE columns as 'YYYY-MM-DD' strings
-const pool = new Pool({ connectionString: process.env.DATABASE_URL, ssl: process.env.PGSSL === 'false' ? false : { rejectUnauthorized: false } });
+const pool = new Pool({ connectionString: process.env.DATABASE_URL, ssl: process.env.PGSSL === 'false' ? false : { rejectUnauthorized: process.env.PGSSL_VERIFY === 'true' } });
 const q = (t, p) => pool.query(t, p), one = async (t, p) => (await q(t, p)).rows[0], all = async (t, p) => (await q(t, p)).rows;
 const J = v => (v === undefined || v === null ? null : JSON.stringify(v));
 const init = async () => { await q(fs.readFileSync(path.join(__dirname, 'schema.postgres.sql'), 'utf8')); };
@@ -81,7 +81,53 @@ const setSchemeActive = async (id, a) => { await q('UPDATE schemes SET active=$1
 const deleteScheme = async id => { await q('DELETE FROM schemes WHERE id=$1', [id]); };
 const schemeCount = async () => Number((await one('SELECT COUNT(*) AS c FROM schemes')).c);
 async function bulkUpsertSchemes(list) { let created = 0, updated = 0; for (const s of list) { const id = s.id || uuid(); if (await getSchemeById(id)) { await updateScheme(id, s); updated++; } else { await createScheme({ ...s, id }); created++; } } return { created, updated }; }
-async function listStaleSchemes(days) { const cut = new Date(Date.now() - days * 864e5).toISOString().slice(0, 10); return (await all('SELECT * FROM schemes WHERE active=true AND (last_verified IS NULL OR last_verified < $1) ORDER BY last_verified ASC', [cut])).map(mapScheme); }
+async function listStaleSchemes(days) { const cut = new Date(Date.now() - days * 864e5).toISOString().slice(0, 10); return (await all('SELECT * FROM schemes WHERE active=true AND (verified=false OR last_verified IS NULL OR last_verified < $1) ORDER BY last_verified ASC', [cut])).map(mapScheme); }
+
+// ---------- SCHOLARSHIP SOURCE UPDATES ----------
+const { FIELDS, validatePatch, matchesBefore } = require('../automation/changes');
+const mapUpdate = r => ({ id: r.id, schemeId: r.scheme_id, name: r.name,
+  expectedUrl: r.expected_url, sourceUrl: r.source_url, evidence: r.evidence,
+  before: r.before_values, after: r.after_values, status: r.status,
+  checkedAt: r.checked_at, decidedAt: r.decided_at, decidedBy: r.decided_by });
+async function storeScholarshipUpdate(p) {
+  validatePatch(p.after);
+  const r = await q(
+    'INSERT INTO scholarship_updates (id,scheme_id,expected_url,source_url,evidence,before_values,after_values) VALUES ($1,$2,$3,$4,$5,$6,$7) ON CONFLICT (id) DO NOTHING',
+    [p.id, p.schemeId, p.expectedUrl, p.sourceUrl, p.evidence, JSON.stringify(p.before), JSON.stringify(p.after)]);
+  return r.rowCount === 1;
+}
+const listScholarshipUpdates = async () => (await all(
+  "SELECT u.*, s.name FROM scholarship_updates u JOIN schemes s ON s.id=u.scheme_id ORDER BY CASE WHEN u.status='pending' THEN 0 ELSE 1 END, u.checked_at DESC LIMIT 200")).map(mapUpdate);
+async function decideScholarshipUpdate(id, action, actor) {
+  if (!['approve', 'reject'].includes(action)) throw new Error('Invalid decision');
+  const client = await pool.connect();
+  try {
+    await client.query('BEGIN');
+    const row = (await client.query('SELECT * FROM scholarship_updates WHERE id=$1 FOR UPDATE', [id])).rows[0];
+    if (!row) { await client.query('ROLLBACK'); return 'missing'; }
+    if (row.status !== 'pending') { await client.query('ROLLBACK'); return row.status; }
+    const p = mapUpdate(row);
+    let state = 'rejected';
+    if (action === 'approve') {
+      validatePatch(p.after);
+      const scheme = (await client.query('SELECT * FROM schemes WHERE id=$1 FOR UPDATE', [p.schemeId])).rows[0];
+      if (!matchesBefore(scheme && mapScheme(scheme), p)) state = 'conflict';
+      else {
+        const keys = Object.keys(p.after);
+        await client.query('UPDATE schemes SET ' + keys.map((k,i) => FIELDS[k] + '=$' + (i+1)).join(',') + ', updated_at=now() WHERE id=$' + (keys.length+1),
+          [...keys.map(k => p.after[k]), p.schemeId]);
+        state = 'applied';
+      }
+    }
+    await client.query('UPDATE scholarship_updates SET status=$1,decided_at=now(),decided_by=$2 WHERE id=$3', [state, actor.name, id]);
+    await client.query('INSERT INTO audit_log (actor_id,actor_name,action,target_type,target_id,details) VALUES ($1,$2,$3,$4,$5,$6)',
+      [actor.id || null, actor.name, 'scholarship.sync.' + state, 'scheme', p.schemeId, JSON.stringify({ before: p.before, after: p.after, sourceUrl: p.sourceUrl, proposalId: id })]);
+    await client.query('COMMIT');
+    return state;
+  } catch (e) { await client.query('ROLLBACK'); throw e; }
+  finally { client.release(); }
+}
+const close = () => pool.end();
 
 // ---------- SAVED ----------
 const mapSaved = r => ({ id: r.id, userId: r.user_id, schemeId: r.scheme_id, savedAt: r.saved_at });
@@ -159,6 +205,7 @@ async function listStudentsWithProfiles() { const out = []; for (const r of awai
 module.exports = { init, createUser, getUserByEmail, getUserById, getUserByReferralCode, countReferrals, updateUserPassword, updateUserProfileMeta, setEmailVerified, setTotpSecret, setTotpEnabled, deleteUser,
   createEmailVerificationToken, consumeEmailVerificationToken, getProfileByUserId, upsertProfile,
   listSchemes, getSchemeById, createScheme, updateScheme, setSchemeActive, deleteScheme, schemeCount, bulkUpsertSchemes, listStaleSchemes,
+  storeScholarshipUpdate, listScholarshipUpdates, decideScholarshipUpdate, close,
   listSavedByUser, saveScheme, unsaveScheme, listApplicationsByUser, listApplicationsForAdmin, getApplicationById, getApplicationByUserScheme, findApplicationByReference,
   createApplication, updateApplicationStatus, getApplicationHistory, deleteApplication,
   listDocumentsByUserScheme, listDocumentsByUser, getDocument, getDocumentById, upsertDocumentStatus, attachFileToDocument, setDocumentVerified, setDocumentRejected,
