@@ -422,7 +422,22 @@ function fmtINR(n){ if(n==null||n==='') return '—'; n=Number(n); return '₹'+
 function fmtDate(iso){ if(!iso) return '—'; const d=new Date(iso+'T00:00:00'); if(isNaN(d)) return iso; return d.toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'}); }
 function indiaDate(now=new Date()){ const p=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Kolkata',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(now); const get=t=>p.find(x=>x.type===t).value; return get('year')+'-'+get('month')+'-'+get('day'); }
 function daysUntil(iso){ if(typeof iso!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(iso)) return null; const d=new Date(iso+'T00:00:00Z'); if(!Number.isFinite(d.getTime())||d.toISOString().slice(0,10)!==iso) return null; return (d.getTime()-Date.parse(indiaDate()+'T00:00:00Z'))/86400000; }
-function schemeAvailability(s){ const d=daysUntil(s.deadline); return d===null?'unknown':d<0?'closed':'open'; }
+function liveCheck(s){
+  const x=s.liveScholarship;
+  if(!x || x.source!=='ScholarKhoj' || !['open','closed','upcoming'].includes(x.status)) return null;
+  const age=daysUntil(x.checked);
+  if(age===null || age>0 || age<-14) return null;
+  if(x.deadline!==null && daysUntil(x.deadline)===null) return null;
+  return x;
+}
+function displayDeadline(s){ const x=liveCheck(s); return x?x.deadline:s.deadline; }
+function schemeAvailability(s){
+  const x=liveCheck(s), d=daysUntil(displayDeadline(s));
+  if(x) return x.status==='open' && d!==null && d<0 ? 'closed' : x.status;
+  if(s.type==='scholarship' && (!s.verified || !s.lastVerified || daysUntil(s.lastVerified)===null || daysUntil(s.lastVerified)>0 || daysUntil(s.lastVerified)<-90)) return 'unknown';
+  return d===null?'unknown':d<0?'closed':'open';
+}
+function officialSourceUrl(s){ const x=liveCheck(s); return x?x.officialUrl:s.officialUrl; }
 function uid(prefix){ return (prefix||'id')+'_'+Math.random().toString(36).slice(2,9)+Date.now().toString(36); }
 async function sha256(text){
   try{
@@ -1077,17 +1092,17 @@ async function refreshNotifications(){
     // Saved scheme deadlines approaching
     const savedIds = new Set(App.saved.map(s=>s.schemeId));
     App.schemes.filter(s=>savedIds.has(s.id)).forEach(s=>{
-      const d = daysUntil(s.deadline);
-      if(d!=null && d>=0 && d<=14){
-        notes.push({id:'dl_'+s.id, type:'deadline', message:`Your saved scheme "${s.name}" closes in ${d} day${d===1?'':'s'} (${fmtDate(s.deadline)}).`});
+      const d = daysUntil(displayDeadline(s));
+      if(schemeAvailability(s)==='open' && d!=null && d>=0 && d<=14){
+        notes.push({id:'dl_'+s.id, type:'deadline', message:`Your saved scheme "${s.name}" closes in ${d} day${d===1?'':'s'} (${fmtDate(displayDeadline(s))}).`});
       }
     });
     // Application deadlines needing action
     App.applications.forEach(a=>{
       if(['Selected','Rejected'].includes(a.status)) return;
       const s = App.schemes.find(x=>x.id===a.schemeId); if(!s) return;
-      const d = daysUntil(s.deadline);
-      if(d!=null && d>=0 && d<=7){
+      const d = daysUntil(displayDeadline(s));
+      if(schemeAvailability(s)==='open' && d!=null && d>=0 && d<=7){
         notes.push({id:'app_'+a.id, type:'application', message:`"${s.name}" closes in ${d} day${d===1?'':'s'} — your application status is "${a.status}".`});
       }
     });
@@ -1452,17 +1467,36 @@ function emptyStateHTML(title,sub){
   </div>`;
 }
 function deadlineInfo(s){
-  const d = daysUntil(s.deadline);
-  if(d===null) return {text:'Deadline not confirmed — check official site', closed:false, urgent:false, unknown:true};
-  const note = s.verified ? '' : ' (unverified date)';
-  if(d<0) return {text:`Listed deadline passed: ${fmtDate(s.deadline)}${note}`, closed:true, urgent:false};
-  return {text:`${fmtDate(s.deadline)} · ${d===0?'due today':d+' day'+(d===1?'':'s')+' left'}${note}`, closed:false, urgent:d<=10};
+  const live=liveCheck(s), deadline=displayDeadline(s), d=daysUntil(deadline);
+  if(live){
+    const status=schemeAvailability(s);
+    if(status==='closed') return {text:'Applications closed'+(deadline?' · Listed date: '+fmtDate(deadline):''),closed:true,urgent:false,live:true};
+    if(status==='upcoming') return {text:'Applications not open yet'+(deadline?' · Listed date: '+fmtDate(deadline):''),closed:false,urgent:false,live:true};
+    return {text:d===null?'Applications open · End date not announced':fmtDate(deadline)+' · '+(d===0?'due today':d+' day'+(d===1?'':'s')+' left'),
+      closed:false,urgent:d!==null && d<=10,live:true};
+  }
+  if(d===null) return {text:'Deadline not confirmed', closed:false, urgent:false, unknown:true};
+  const confirmed = s.verified && s.lastVerified && daysUntil(s.lastVerified)!==null && daysUntil(s.lastVerified)<=0 && daysUntil(s.lastVerified)>=-90;
+  const note = confirmed ? '' : ' (not confirmed)';
+  if(d<0) return {text:'Listed deadline passed: '+fmtDate(deadline)+note, closed:true, urgent:false};
+  return {text:fmtDate(deadline)+' · '+(d===0?'due today':d+' day'+(d===1?'':'s')+' left')+note, closed:false, urgent:!!confirmed && d<=10};
 }
 function freshnessInfo(s){
-  if(!s.verified || !s.lastVerified) return {stale:true, text:'Not yet verified'};
+  const live=liveCheck(s);
+  if(live) return {stale:false,text:'Status checked '+fmtDate(live.checked)+' · ScholarKhoj',live:true};
+  if(!s.verified || !s.lastVerified) return {stale:true, text:'Status not confirmed'};
   const age = daysUntil(String(s.lastVerified).slice(0,10));
-  const days = age===null ? Infinity : -age;
+  const days = age===null || age>0 ? Infinity : -age;
+  if(!Number.isFinite(days)) return {stale:true,text:'Status not confirmed'};
   return { stale: days>90, days, text: days<=0? 'Verified today' : days===1? 'Verified yesterday' : 'Verified '+days+' days ago' };
+}
+function applicationStatusBadge(s){
+  const live=liveCheck(s);
+  if(!live) return '';
+  const status=schemeAvailability(s);
+  return status==='open'?'<span class="badge badge-match">Applications open</span>':
+    status==='closed'?'<span class="badge badge-nomatch">Applications closed</span>':
+    '<span class="badge badge-verify">Upcoming</span>';
 }
 function toneOf(s){ if(s.level==='Karnataka') return 'orange'; if(s.type==='government') return 'green'; if(s.level==='Private') return 'purple'; return 'blue'; }
 const THEME_TONES = {"Education & Scholarships":"blue","Farmers & Agriculture":"green","Women & Child Welfare":"purple","Youth, Jobs & Skills":"blue","Health & Insurance":"orange","Housing":"orange","Food, Power & Transport":"green","Senior Citizens & Pensions":"purple","Business, Loans & Self-Employment":"blue","Banking, Insurance & Pensions":"green","Rural Livelihood":"orange"};
@@ -1477,9 +1511,9 @@ function schemeCardHTML(s, evalResult){
         <div class="flex-gap" style="margin-bottom:8px;">
           <span class="badge badge-tone">${s.type==='scholarship'?'Scholarship':'Govt. Scheme'}</span>
           ${s.level? `<span class="badge badge-tone-soft">${esc(s.level==='Other State'?'State':s.level)}</span>`:''}
-          ${s.verified? `<span class="badge badge-match" title="Checked against an official government source">${icon('check')} Official-source verified</span>`:''}
+          ${s.verified? `<span class="badge badge-match" title="Full details checked manually against official source">${icon('check')} Details verified</span>`:''}
           ${s.popular? `<span class="badge badge-popular">${icon('spark')} Popular</span>`:''}
-          ${dl.closed? `<span class="badge badge-nomatch">Deadline passed</span>`: dl.urgent? `<span class="badge badge-verify">Deadline soon</span>`:''}
+          ${applicationStatusBadge(s)}${!dl.live&&dl.closed? `<span class="badge badge-neutral">Listed deadline passed</span>`: dl.urgent? `<span class="badge badge-verify">Deadline soon</span>`:''}
         </div>
         <h3 style="font-size:1.04rem;margin-bottom:3px;">${esc(s.name)}</h3>
         <div class="scheme-provider">${esc(s.provider)}</div>
@@ -1491,12 +1525,12 @@ function schemeCardHTML(s, evalResult){
     <div class="scheme-meta">
       <span>${icon('clock')} ${dl.text}</span>
       <span>${icon('pin')} ${s.states? s.states.slice(0,2).join(', ')+(s.states.length>2?' +more':'') : 'All India'}</span>
-      <span title="When an administrator last checked this scheme against its official source" ${freshnessInfo(s).stale?'style="color:var(--warning);font-weight:600;"':''}>${icon(freshnessInfo(s).stale?'warn':'check')} ${freshnessInfo(s).stale?'Re-check on official site · ':''}${freshnessInfo(s).text}</span>
+      <span title="Application status from the latest available source; eligibility details require separate confirmation">${icon(freshnessInfo(s).stale?'clock':'check')} ${esc(freshnessInfo(s).text)}</span>
     </div>
     <div class="flex-gap" style="margin-top:6px;">
       <button class="btn btn-outline btn-sm" onclick="navigate('scheme',{id:'${s.id}'})">View Details</button>
       <button class="btn ${App.compareIds.includes(s.id)?'btn-primary':'btn-outline'} btn-sm compare-btn" aria-pressed="${App.compareIds.includes(s.id)}" onclick="toggleCompare('${s.id}',this)">${App.compareIds.includes(s.id)?'In comparison':'Compare'}</button>
-      <a class="btn btn-ghost btn-sm" href="${escapeAttr(s.officialUrl)}" target="_blank" rel="noopener">Official site ${icon('arrowR')}</a>
+      <a class="btn btn-ghost btn-sm" href="${escapeAttr(officialSourceUrl(s))}" target="_blank" rel="noopener">Official site ${icon('arrowR')}</a>
     </div>
   </div>`;
 }
@@ -1973,7 +2007,7 @@ async function exportMatchesPDF(){
     evals.forEach(e=>{
       if(y>270){ doc.addPage(); y=18; }
       doc.setFontSize(12); doc.text(`${e.status==='match'?'[MATCH]':'[VERIFY]'} ${e.scheme.name}`, 14, y); y+=6;
-      doc.setFontSize(9); doc.text(`${e.scheme.provider} · ${e.scheme.amountLabel} · Deadline: ${fmtDate(e.scheme.deadline)}`, 14, y); y+=6;
+      doc.setFontSize(9); doc.text(`${e.scheme.provider} · ${e.scheme.amountLabel} · Deadline: ${fmtDate(displayDeadline(e.scheme))}`, 14, y); y+=6;
       e.criteria.forEach(c=>{
         const line = `${c.result==='pass'?'OK':c.result==='fail'?'X':'?'} ${c.label}: ${c.detail}`;
         const wrapped = doc.splitTextToSize(line, 180);
@@ -2008,7 +2042,7 @@ function schemeDetailsView(id){
             ${s.theme? `<span class="badge badge-tone">${esc(s.theme)}</span>`:''}
             ${s.level? `<span class="badge badge-neutral">${esc(s.level==='Other State'?'State government':s.level+(s.level==='Private'?'':' government'))}</span>`:''}
             ${s.popular? `<span class="badge badge-popular">${icon('spark')} Popular</span>`:''}
-            ${dl.closed? `<span class="badge badge-nomatch">Deadline passed</span>`:''}
+            ${applicationStatusBadge(s)}${!dl.live&&dl.closed? `<span class="badge badge-neutral">Listed deadline passed</span>`:''}
           </div>
           <h1 style="font-size:1.9rem;">${esc(s.name)}</h1>
           <p class="small">${esc(s.provider)}</p>
@@ -2028,6 +2062,7 @@ function schemeDetailsView(id){
           ${s.verified? `<span class="badge badge-match">${icon('check')} Checked against an official source</span>` : `<span class="badge badge-verify">${icon('warn')} Confirm details on the official site</span>`}
         </div>
         <p class="small" style="margin:10px 0 4px;"><strong>Where this comes from:</strong> ${esc(s.sourceNote||'Public official sources')}</p>
+        ${liveCheck(s)? `<p class="small"><strong>Automatic status:</strong> ${esc(freshnessInfo(s).text)}. <a href="${escapeAttr(officialSourceUrl(s))}" target="_blank" rel="noopener">Check the official source</a>. The scholarship API does not verify all eligibility details.</p>`:''}
         <p class="small muted" style="margin:0 0 10px;">Last fully verified: ${s.verified?fmtDate(s.lastVerified):'Not yet confirmed'} · Amounts, limits and rules change — always confirm on the official website before applying.</p>
         <div class="flex-gap"><a class="btn btn-outline btn-sm" href="${escapeAttr(s.officialUrl)}" target="_blank" rel="noopener">Open official website ${icon('external')}</a><button class="btn btn-ghost btn-sm" onclick="openReportModal('${s.id}')">${icon('warn')} Report an error</button></div>
       </div>
@@ -2235,7 +2270,7 @@ function exploreView(){
           ${sel('ex-state','State',STATES,f.state,'Any state')}
           ${sel('ex-category','Social category',CATEGORIES,f.category,'Any category')}
           <div class="field" style="margin-bottom:0;"><label for="ex-income">Max. family income up to (₹)</label><input type="number" id="ex-income" placeholder="e.g. 300000" value="${escapeAttr(f.maxIncome)}"></div>
-          ${sel('ex-status','Deadline',[['open','Deadline not passed'],['closed','Deadline passed'],['unknown','Date unknown']],f.status==='all'?'':f.status,'All deadline states')}
+          ${sel('ex-status','Deadline',[['open','Open / confirmed date not passed'],['closed','Closed / confirmed date passed'],['upcoming','Upcoming'],['unknown','Status unknown']],f.status==='all'?'':f.status,'All deadline states')}
         </div>
         ${showStudent? `<div class="grid grid-4" style="margin-top:14px;">
           ${sel('ex-level','Education level',EDU_LEVELS,f.level,'Any level')}
@@ -2277,7 +2312,7 @@ function applyExploreFilters(){
   let evalMap=null;
   if(f.sort==='relevance' && App.profile){ evalMap = {}; evaluateAllSchemes(App.profile, list).forEach(e=>evalMap[e.scheme.id]=e); }
   const far = new Date('2999-01-01');
-  if(f.sort==='deadline') list.sort((a,b)=> (a.deadline?new Date(a.deadline):far) - (b.deadline?new Date(b.deadline):far));
+  if(f.sort==='deadline') list.sort((a,b)=> (displayDeadline(a)?new Date(displayDeadline(a)):far) - (displayDeadline(b)?new Date(displayDeadline(b)):far));
   else if(f.sort==='amount') list.sort((a,b)=> (b.amountValue||0)-(a.amountValue||0));
   else if(f.sort==='popular') list.sort((a,b)=> (b.popular?1:0)-(a.popular?1:0));
   else if(f.sort==='verified') list.sort((a,b)=> (b.verified?1:0)-(a.verified?1:0) || a.name.localeCompare(b.name));
@@ -2313,7 +2348,7 @@ function dashboardView(){
   const savedSchemes = App.saved.map(sv=>App.schemes.find(s=>s.id===sv.schemeId)).filter(Boolean);
   const upcoming = savedSchemes.concat(App.applications.map(a=>App.schemes.find(s=>s.id===a.schemeId)).filter(Boolean))
     .filter((s,i,arr)=>arr.findIndex(x=>x.id===s.id)===i)
-    .map(s=>({s,d:daysUntil(s.deadline)})).filter(x=>x.d!=null && x.d>=0).sort((a,b)=>a.d-b.d).slice(0,5);
+    .map(s=>({s,d:daysUntil(displayDeadline(s))})).filter(x=>schemeAvailability(x.s)==='open' && x.d!=null && x.d>=0).sort((a,b)=>a.d-b.d).slice(0,5);
   return `
   <section style="padding-top:36px;">
     <div class="wrap">
@@ -2415,7 +2450,7 @@ function applicationsView(){
             <td data-label="Reference ID"><strong>${esc(a.referenceId||'—')}</strong></td>
             <td data-label="Type">${s.type==='scholarship'?'Scholarship':'Govt. scheme'}</td>
             <td data-label="Status"><span class="badge badge-neutral">${esc(a.status)}</span></td>
-            <td data-label="Deadline">${fmtDate(s.deadline)}</td>
+            <td data-label="Deadline">${fmtDate(displayDeadline(s))}</td>
             <td data-label="Notes">${esc(a.notes||'—')}</td>
             <td data-label="Actions"><button class="btn btn-outline btn-sm" onclick="openApplicationModal('${s.id}')">Update</button></td>
           </tr>`).join('')}</tbody>
@@ -3033,8 +3068,8 @@ function calendarView(){
   const m = App.calMonth, y = m.getFullYear(), mo = m.getMonth();
   const first = new Date(y,mo,1).getDay(), days = new Date(y,mo+1,0).getDate();
   const monthKey = `${y}-${String(mo+1).padStart(2,'0')}`;
-  const inMonth = App.schemes.filter(s=>s.deadline && s.deadline.startsWith(monthKey)).sort((a,b)=>a.deadline.localeCompare(b.deadline));
-  const byDay = {}; inMonth.forEach(s=>{ const d=Number(s.deadline.slice(8,10)); (byDay[d]=byDay[d]||[]).push(s); });
+  const inMonth = App.schemes.filter(s=>displayDeadline(s) && displayDeadline(s).startsWith(monthKey)).sort((a,b)=>displayDeadline(a).localeCompare(displayDeadline(b)));
+  const byDay = {}; inMonth.forEach(s=>{ const d=Number(displayDeadline(s).slice(8,10)); (byDay[d]=byDay[d]||[]).push(s); });
   const savedIds = new Set(App.saved.map(x=>x.schemeId));
   const today = new Date(); const isThisMonth = today.getFullYear()===y && today.getMonth()===mo;
   const cells = [];
@@ -3062,8 +3097,8 @@ function calendarView(){
       </div>
       <h3 style="margin-top:28px;">${inMonth.length? inMonth.length+' deadline'+(inMonth.length===1?'':'s')+' this month' : 'No fixed deadlines this month'}</h3>
       <div class="stack">
-        ${inMonth.map(s=>{ const d = daysUntil(s.deadline); return `<div class="card card-pad flex-between" style="gap:12px;flex-wrap:wrap;">
-          <div><a href="#/scheme/${s.id}" style="font-weight:600;color:var(--ink);">${esc(s.name)}</a><div class="small muted">${esc(s.provider)} · ${fmtDate(s.deadline)}</div></div>
+        ${inMonth.map(s=>{ const d = daysUntil(displayDeadline(s)); return `<div class="card card-pad flex-between" style="gap:12px;flex-wrap:wrap;">
+          <div><a href="#/scheme/${s.id}" style="font-weight:600;color:var(--ink);">${esc(s.name)}</a><div class="small muted">${esc(s.provider)} · ${fmtDate(displayDeadline(s))}</div></div>
           <span class="badge ${d<0?'badge-nomatch':d<=10?'badge-verify':'badge-neutral'}">${d<0?'Closed':d===0?'Today':d+' day'+(d===1?'':'s')+' left'}</span></div>`; }).join('')}
       </div>
       <p class="small muted" style="margin-top:18px;">Some schemes accept applications year-round or announce dates each cycle — those don't appear here. Always confirm the exact date on the official website.</p>

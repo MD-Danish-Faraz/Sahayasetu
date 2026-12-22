@@ -1,0 +1,99 @@
+[
+  {
+    "externalId": "aicte-pragati-scholarship",
+    "expectedName": "AICTE Pragati Scholarship for Girl Students",
+    "schemeId": "sch_pragati",
+    "expectedUrl": "https://scholarships.gov.in",
+    "officialHosts": [
+      "scholarships.gov.in",
+      "www.aicte.gov.in",
+      "aicte.gov.in"
+    ],
+    "localName": "AICTE Pragati Scholarship for Girls"
+  },
+  {
+    "externalId": "aicte-saksham-scholarship",
+    "expectedName": "AICTE Saksham Scholarship for Specially-Abled Students",
+    "schemeId": "sch_saksham",
+    "expectedUrl": "https://scholarships.gov.in",
+    "officialHosts": [
+      "scholarships.gov.in",
+      "www.aicte.gov.in",
+      "aicte.gov.in"
+    ],
+    "localName": "AICTE Saksham Scholarship for Specially-Abled Students"
+  },
+  {
+    "externalId": "aicte-swanath-scholarship",
+    "expectedName": "AICTE Swanath Scholarship Scheme",
+    "schemeId": "sch_swanath",
+    "expectedUrl": "https://scholarships.gov.in",
+    "officialHosts": [
+      "scholarships.gov.in",
+      "www.aicte.gov.in",
+      "aicte.gov.in"
+    ],
+    "localName": "AICTE Swanath Scholarship (Orphan / Single-Parent Students)"
+  },
+  {
+    "externalId": "pm-usp-central-sector-scheme-of-scholarship-for-college-and-university-students",
+    "expectedName": "PM-USP Central Sector Scheme of Scholarship for College and University Students (CSSS) — Merit-Based",
+    "schemeId": "sch_css",
+    "expectedUrl": "https://scholarships.gov.in",
+    "officialHosts": [
+      "scholarships.gov.in",
+      "www.education.gov.in",
+      "education.gov.in"
+    ],
+    "localName": "Central Sector Scheme of Scholarships (CSSS)"
+  },
+  {
+    "externalId": "ishan-uday-special-scholarship-scheme-for-ner-merit-based-scheme",
+    "expectedName": "UGC Ishan Uday Scholarship for North Eastern Region Students",
+    "schemeId": "sch_ishan",
+    "expectedUrl": "https://scholarships.gov.in",
+    "officialHosts": [
+      "scholarships.gov.in",
+      "www.ugc.gov.in",
+      "ugc.gov.in"
+    ],
+    "localName": "Ishan Uday Special Scholarship for NE Region Students"
+  },
+  {
+    "externalId": "reliance-foundation-undergraduate-scholarships",
+    "expectedName": "Reliance Foundation Undergraduate Scholarships",
+    "schemeId": "sch_reliance_ug",
+    "expectedUrl": "https://scholarships.reliancefoundation.org/",
+    "officialHosts": [
+      "scholarships.reliancefoundation.org",
+      "www.reliancefoundation.org",
+      "reliancefoundation.org"
+    ],
+    "localName": "Reliance Foundation Undergraduate Scholarship"
+  },
+  {
+    "externalId": "national-means-cum-merit-scholarship-merit-based-scheme",
+    "expectedName": "National Means-cum-Merit Scholarship Scheme (NMMSS)",
+    "schemeId": "sch_nmms",
+    "expectedUrl": "https://scholarships.gov.in",
+    "officialHosts": [
+      "scholarships.gov.in",
+      "education.gov.in",
+      "www.education.gov.in",
+      "dsel.education.gov.in"
+    ],
+    "localName": "National Means-cum-Merit Scholarship (NMMS)"
+  },
+  {
+    "externalId": "reliance-foundation-postgraduate-scholarships",
+    "expectedName": "Reliance Foundation Postgraduate Scholarships",
+    "schemeId": "sch_reliance_pg",
+    "expectedUrl": "https://scholarships.reliancefoundation.org/",
+    "officialHosts": [
+      "scholarships.reliancefoundation.org",
+      "www.reliancefoundation.org",
+      "reliancefoundation.org"
+    ],
+    "localName": "Reliance Foundation Postgraduate Scholarship"
+  }
+]
