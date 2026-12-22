@@ -95,5 +95,135 @@
       "reliancefoundation.org"
     ],
     "localName": "Reliance Foundation Postgraduate Scholarship"
+  },
+  {
+    "externalId": "chhattisgarh-post-matric-scholarship-sc-st-obc",
+    "expectedName": "Chhattisgarh Post-Matric Scholarship for SC, ST and OBC Students",
+    "schemeId": "sch_chhattisgarh",
+    "officialHosts": [
+      "postmatric-scholarship.cg.nic.in"
+    ],
+    "localName": "Chhattisgarh Post-Matric Scholarship",
+    "expectedUrl": "https://scholarships.gov.in"
+  },
+  {
+    "externalId": "jharkhand-post-matric-scholarship-ekalyan-st-sc-bc",
+    "expectedName": "Jharkhand Post-Matric Scholarship (e-Kalyan) for ST, SC and BC Students",
+    "schemeId": "sch_jharkhand_ekalyan",
+    "officialHosts": [
+      "ekalyan.cgg.gov.in"
+    ],
+    "localName": "Jharkhand e-Kalyan Post-Matric Scholarship",
+    "expectedUrl": "https://scholarships.gov.in"
+  },
+  {
+    "externalId": "mukhyamantri-uchch-shiksha-chhatravriti-yojana-rajasthan",
+    "expectedName": "Mukhyamantri Uchch Shiksha Chhatravriti Yojana (CM Higher Education Scholarship), Rajasthan",
+    "schemeId": "sch_rajasthan_cm",
+    "officialHosts": [
+      "hte.rajasthan.gov.in"
+    ],
+    "localName": "Rajasthan CM Higher Education Scholarship",
+    "expectedUrl": "https://scholarships.gov.in"
+  },
+  {
+    "externalId": "post-matric-scholarship-st-sc-obc-ebc-odisha",
+    "expectedName": "Post-Matric Scholarship for ST, SC, OBC and EBC Students, Odisha",
+    "schemeId": "sch_odisha_postmatric",
+    "officialHosts": [
+      "scholarship.odisha.gov.in"
+    ],
+    "localName": "Odisha State Post-Matric Scholarship",
+    "expectedUrl": "https://scholarships.gov.in"
+  },
+  {
+    "externalId": "scholarship-for-top-class-education-for-students-with-disabilities-welfare-based",
+    "expectedName": "Scholarship for Top Class Education for Students with Disabilities (Welfare-Based Scheme)",
+    "schemeId": "sch_disability_ug",
+    "officialHosts": [
+      "scholarships.gov.in"
+    ],
+    "localName": "Scholarship for Top Class Education for Students with Disabilities",
+    "expectedUrl": "https://scholarships.gov.in"
+  },
+  {
+    "externalId": "telangana-epass-post-matric-scholarship-sc-st-bc-ebc-minority-disabled",
+    "expectedName": "Telangana Post-Matric Scholarship (ePASS) for SC, ST, BC, EBC, Minority and Disabled Students",
+    "schemeId": "sch_telangana_epass",
+    "officialHosts": [
+      "telanganaepass.cgg.gov.in"
+    ],
+    "localName": "Telangana ePASS Post-Matric Scholarship",
+    "expectedUrl": "https://scholarships.gov.in"
+  },
+  {
+    "externalId": "post-matric-scholarship-obc-vjnt-sbc-maharashtra",
+    "expectedName": "Post-Matric Scholarship for OBC, VJNT and SBC Students, Maharashtra",
+    "schemeId": "sch_mahadbt_obc",
+    "officialHosts": [
+      "mahadbt2.maharashtra.gov.in"
+    ],
+    "localName": "MahaDBT Post-Matric OBC / VJNT / SBC Scholarship",
+    "expectedUrl": "https://mahadbt.maharashtra.gov.in/"
+  },
+  {
+    "externalId": "sitaram-jindal-foundation-scholarship",
+    "expectedName": "Sitaram Jindal Foundation Scholarship (monthly support from Class 11 to postgraduation)",
+    "schemeId": "sch_sitaram_jindal",
+    "officialHosts": [
+      "www.sitaramjindalfoundation.org"
+    ],
+    "localName": "Sitaram Jindal Foundation Scholarship",
+    "expectedUrl": "https://www.sitaramjindalfoundation.org/"
+  },
+  {
+    "externalId": "west-bengal-oasis-post-matric-scholarship-sc-st-obc",
+    "expectedName": "West Bengal OASIS Post-Matric Scholarship 2026-27 for SC, ST and OBC Students",
+    "schemeId": "sch_wb_oasis",
+    "officialHosts": [
+      "oasis.wb.gov.in"
+    ],
+    "localName": "West Bengal OASIS Scholarship",
+    "expectedUrl": "https://scholarships.gov.in"
+  },
+  {
+    "externalId": "central-sector-scholarship-of-top-class-education-for-sc-students-merit-based-sc",
+    "expectedName": "Central Sector Scholarship of Top Class Education for SC Students",
+    "schemeId": "sch_topclass",
+    "officialHosts": [
+      "scholarships.gov.in"
+    ],
+    "localName": "Top Class Education Scheme for SC Students",
+    "expectedUrl": "https://tcs.dosje.gov.in/"
+  },
+  {
+    "externalId": "k-c-mahindra-scholarship-for-postgraduate-studies",
+    "expectedName": "K. C. Mahindra Scholarship for Postgraduate Studies",
+    "schemeId": "sch_kcmahindra",
+    "officialHosts": [
+      "www.kcmet.org"
+    ],
+    "localName": "K.C. Mahindra Scholarship for Postgraduate Studies Abroad",
+    "expectedUrl": "https://www.kcmet.org/"
+  },
+  {
+    "externalId": "lic-golden-jubilee-scholarship-scheme",
+    "expectedName": "LIC Golden Jubilee Scholarship Scheme 2026",
+    "schemeId": "sch_lic_golden",
+    "officialHosts": [
+      "licindia.in"
+    ],
+    "localName": "LIC Golden Jubilee Scholarship",
+    "expectedUrl": "https://licindia.in/"
+  },
+  {
+    "externalId": "special-scholarship-scheme-for-the-students-of-union-territories-of-jammu-kashmi",
+    "expectedName": "PM-USP Special Scholarship Scheme for J&K and Ladakh (SSS J&K / PMSSS)",
+    "schemeId": "sch_pmsss",
+    "officialHosts": [
+      "www.aicte.gov.in"
+    ],
+    "localName": "PM Special Scholarship Scheme (PMSSS) — J&K and Ladakh Students",
+    "expectedUrl": "https://scholarships.gov.in"
   }
 ]
