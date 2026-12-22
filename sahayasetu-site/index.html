@@ -435,7 +435,10 @@ function schemeAvailability(s){
   const x=liveCheck(s), d=daysUntil(displayDeadline(s));
   if(x) return x.status==='open' && d!==null && d<0 ? 'closed' : x.status;
   if(s.type==='scholarship' && (!s.verified || !s.lastVerified || daysUntil(s.lastVerified)===null || daysUntil(s.lastVerified)>0 || daysUntil(s.lastVerified)<-90)) return 'unknown';
-  return d===null?'unknown':d<0?'closed':'open';
+  if(!s.verified || !s.lastVerified || d===null) return 'unknown';
+  if(d<0) return 'closed';
+  const o=daysUntil(s.openDate);
+  return o===null?'unknown':o>0?'upcoming':'open';
 }
 function officialSourceUrl(s){ const x=liveCheck(s); return x?x.officialUrl:s.officialUrl; }
 function uid(prefix){ return (prefix||'id')+'_'+Math.random().toString(36).slice(2,9)+Date.now().toString(36); }
@@ -1477,9 +1480,9 @@ function deadlineInfo(s){
   }
   if(d===null) return {text:'Deadline not confirmed', closed:false, urgent:false, unknown:true};
   const confirmed = s.verified && s.lastVerified && daysUntil(s.lastVerified)!==null && daysUntil(s.lastVerified)<=0 && daysUntil(s.lastVerified)>=-90;
-  const note = confirmed ? '' : ' (not confirmed)';
-  if(d<0) return {text:'Listed deadline passed: '+fmtDate(deadline)+note, closed:true, urgent:false};
-  return {text:fmtDate(deadline)+' · '+(d===0?'due today':d+' day'+(d===1?'':'s')+' left')+note, closed:false, urgent:!!confirmed && d<=10};
+  if(!confirmed) return {text:'Deadline not confirmed', closed:false, urgent:false, unknown:true};
+  if(d<0) return {text:'Deadline: '+fmtDate(deadline), closed:true, urgent:false};
+  return {text:fmtDate(deadline)+' · '+(d===0?'due today':d+' day'+(d===1?'':'s')+' left'), closed:false, urgent:!!confirmed && d<=10};
 }
 function freshnessInfo(s){
   const live=liveCheck(s);
@@ -1491,12 +1494,10 @@ function freshnessInfo(s){
   return { stale: days>90, days, text: days<=0? 'Verified today' : days===1? 'Verified yesterday' : 'Verified '+days+' days ago' };
 }
 function applicationStatusBadge(s){
-  const live=liveCheck(s);
-  if(!live) return '';
   const status=schemeAvailability(s);
-  return status==='open'?'<span class="badge badge-match">Applications open</span>':
-    status==='closed'?'<span class="badge badge-nomatch">Applications closed</span>':
-    '<span class="badge badge-verify">Upcoming</span>';
+  return status==='open'?'<span class="badge badge-match">Open</span>':
+    status==='closed'?'<span class="badge badge-nomatch">Closed</span>':
+    status==='upcoming'?'<span class="badge badge-verify">Upcoming</span>':'';
 }
 function toneOf(s){ if(s.level==='Karnataka') return 'orange'; if(s.type==='government') return 'green'; if(s.level==='Private') return 'purple'; return 'blue'; }
 const THEME_TONES = {"Education & Scholarships":"blue","Farmers & Agriculture":"green","Women & Child Welfare":"purple","Youth, Jobs & Skills":"blue","Health & Insurance":"orange","Housing":"orange","Food, Power & Transport":"green","Senior Citizens & Pensions":"purple","Business, Loans & Self-Employment":"blue","Banking, Insurance & Pensions":"green","Rural Livelihood":"orange"};
@@ -1513,7 +1514,7 @@ function schemeCardHTML(s, evalResult){
           ${s.level? `<span class="badge badge-tone-soft">${esc(s.level==='Other State'?'State':s.level)}</span>`:''}
           ${s.verified? `<span class="badge badge-match" title="Full details checked manually against official source">${icon('check')} Details verified</span>`:''}
           ${s.popular? `<span class="badge badge-popular">${icon('spark')} Popular</span>`:''}
-          ${applicationStatusBadge(s)}${!dl.live&&dl.closed? `<span class="badge badge-neutral">Listed deadline passed</span>`: dl.urgent? `<span class="badge badge-verify">Deadline soon</span>`:''}
+          ${applicationStatusBadge(s)}
         </div>
         <h3 style="font-size:1.04rem;margin-bottom:3px;">${esc(s.name)}</h3>
         <div class="scheme-provider">${esc(s.provider)}</div>
@@ -2042,7 +2043,7 @@ function schemeDetailsView(id){
             ${s.theme? `<span class="badge badge-tone">${esc(s.theme)}</span>`:''}
             ${s.level? `<span class="badge badge-neutral">${esc(s.level==='Other State'?'State government':s.level+(s.level==='Private'?'':' government'))}</span>`:''}
             ${s.popular? `<span class="badge badge-popular">${icon('spark')} Popular</span>`:''}
-            ${applicationStatusBadge(s)}${!dl.live&&dl.closed? `<span class="badge badge-neutral">Listed deadline passed</span>`:''}
+            ${applicationStatusBadge(s)}
           </div>
           <h1 style="font-size:1.9rem;">${esc(s.name)}</h1>
           <p class="small">${esc(s.provider)}</p>
