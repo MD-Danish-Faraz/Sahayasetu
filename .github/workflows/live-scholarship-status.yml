@@ -1,0 +1,42 @@
+name: Live scholarship status checks
+on:
+  pull_request:
+    paths:
+      - 'sahayasetu-backend/src/services/live-scholarships.js'
+      - 'sahayasetu-backend/src/data/live-scholarship-mappings.json'
+      - 'sahayasetu-backend/src/controllers/schemes.controller.js'
+      - 'sahayasetu-backend/test/live-scholarships.test.js'
+      - 'sahayasetu-site/index.html'
+      - '.github/workflows/live-scholarship-status.yml'
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test sahayasetu-backend/test/live-scholarships.test.js
+      - name: Test public live source against scholarship identifiers
+        working-directory: sahayasetu-backend
+        run: |
+          node - <<'NODE'
+          const { fetchFeed, attachSourceData } = require('./src/services/live-scholarships');
+          const seed = require('./src/data/schemes.seed.json');
+          (async () => {
+            const feed = await fetchFeed();
+            const fixtures = seed.filter(s => s.id.startsWith('sch_')).map(s => ({ ...s, type: 'scholarship', active: true }));
+            const matched = attachSourceData(fixtures, feed).filter(s => s.liveScholarship);
+            console.log('Live API returned ' + feed.length + ' records; ' + matched.length + ' fresh matches for scholarship seed fixtures.');
+            for (const s of matched) console.log(s.id + ' | ' + s.name + ' | ' + s.liveScholarship.status);
+            // Public feed identity details for future mapping coverage, never personal data.
+            console.log('Public feed catalogue:');
+            for (const x of feed) console.log(JSON.stringify([x.id,x.title,x.official_url]));
+            if (matched.length === 0) process.exitCode = 1;
+          })().catch(() => { console.error('Live scholarship API unavailable or invalid'); process.exitCode = 1; });
+          NODE

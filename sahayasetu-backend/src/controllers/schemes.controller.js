@@ -1,5 +1,5 @@
 const db = require('../db'), { v4: uuid } = require('uuid'), { audit } = require('../utils/audit'), { parseCsv, rowToScheme } = require('../utils/csv');
-const { availability } = require('../utils/availability');
+const { enrichSchemes, displayAvailability, displayDeadline } = require('../services/live-scholarships');
 
 // GET /api/schemes?type=&theme=&scope=&audience=&gender=women|men&state=&category=&course=&field=&level=&exam=&maxIncome=&status=&popular=&q=&sort=
 async function listSchemes(req, res) {
@@ -20,14 +20,15 @@ async function listSchemes(req, res) {
   if (exam) list = list.filter(s => (s.examTags || []).includes(exam));
   if (maxIncome) list = list.filter(s => s.maxIncome == null || s.maxIncome >= Number(maxIncome));
   if (popular === 'true') list = list.filter(s => s.popular);
-  if (status && status !== 'all') list = list.filter(s => availability(s) === status);
-  if (sort === 'deadline') list.sort((a, b) => new Date(a.deadline || '2999-01-01') - new Date(b.deadline || '2999-01-01'));
+  list = await enrichSchemes(list);
+  if (status && status !== 'all') list = list.filter(s => displayAvailability(s) === status);
+  if (sort === 'deadline') list.sort((a, b) => new Date(displayDeadline(a) || '2999-01-01') - new Date(displayDeadline(b) || '2999-01-01'));
   else if (sort === 'amount') list.sort((a, b) => (b.amountValue || 0) - (a.amountValue || 0));
   else if (sort === 'popular') list.sort((a, b) => (b.popular ? 1 : 0) - (a.popular ? 1 : 0));
   else list.sort((a, b) => a.name.localeCompare(b.name));
-  res.json({ count: list.length, schemes: list.map(s => ({ ...s, availability: availability(s) })) });
+  res.json({ count: list.length, schemes: list.map(s => ({ ...s, availability: displayAvailability(s) })) });
 }
-async function getScheme(req, res) { const s = await db.getSchemeById(req.params.id); if (!s) return res.status(404).json({ error: 'Scheme not found.' }); res.json({ scheme: { ...s, availability: availability(s) } }); }
+async function getScheme(req, res) { const s = await db.getSchemeById(req.params.id); if (!s) return res.status(404).json({ error: 'Scheme not found.' }); const [enriched] = await enrichSchemes([s]); res.json({ scheme: { ...enriched, availability: displayAvailability(enriched) } }); }
 async function createScheme(req, res) {
   const b = req.body || {}; if (!b.name || !b.provider || !b.type) return res.status(400).json({ error: 'name, provider and type are required.' });
   const s = await db.createScheme({ ...b, id: uuid() }); await audit(req, 'scheme.create', 'scheme', s.id, { name: s.name }); res.status(201).json({ scheme: s });
@@ -49,7 +50,7 @@ async function similarSchemes(req, res) {
     sc += ov(s.categories, t.categories) * 2 + ov(s.educationLevels, t.educationLevels) + ov(s.states, t.states) * 2 + ov(s.examTags, t.examTags) * 2 + ov(s.audiences, t.audiences);
     if (s.provider === t.provider) sc += 1; if (s.popular) sc += 0.5; return { s, sc };
   }).filter(x => x.sc > 1).sort((a, b) => b.sc - a.sc).slice(0, 4);
-  res.json({ schemes: scored.map(x => x.s) });
+  res.json({ schemes: await enrichSchemes(scored.map(x => x.s)) });
 }
 async function staleSchemes(req, res) {
   const days = Math.max(1, Number(req.query.days) || 90), l = await db.listStaleSchemes(days);
