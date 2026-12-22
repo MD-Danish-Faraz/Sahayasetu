@@ -74,3 +74,14 @@ CREATE INDEX IF NOT EXISTS idx_applications_user ON applications(user_id);
 CREATE INDEX IF NOT EXISTS idx_documents_user_scheme ON documents(user_id, scheme_id);
 CREATE INDEX IF NOT EXISTS idx_notifications_user ON notifications(user_id, read);
 CREATE INDEX IF NOT EXISTS idx_audit_log_target ON audit_log(target_type, target_id);
+
+-- Scheduled scholarship source proposals, kept for review and audit.
+CREATE TABLE IF NOT EXISTS scholarship_updates (
+  id TEXT PRIMARY KEY,
+  scheme_id TEXT NOT NULL REFERENCES schemes(id) ON DELETE CASCADE,
+  expected_url TEXT NOT NULL, source_url TEXT NOT NULL, evidence TEXT NOT NULL,
+  before_values TEXT NOT NULL, after_values TEXT NOT NULL,
+  status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending','applied','rejected','conflict')),
+  checked_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')), decided_at TEXT, decided_by TEXT
+);
+CREATE INDEX IF NOT EXISTS idx_scholarship_updates_status ON scholarship_updates(status, checked_at);

@@ -1,5 +1,5 @@
 const db = require('../db'), { v4: uuid } = require('uuid'), { audit } = require('../utils/audit'), { parseCsv, rowToScheme } = require('../utils/csv');
-const daysUntil = iso => { if (!iso) return null; const n = new Date(); n.setHours(0, 0, 0, 0); return Math.round((new Date(iso) - n) / 864e5); };
+const { availability } = require('../utils/availability');
 
 // GET /api/schemes?type=&theme=&scope=&audience=&gender=women|men&state=&category=&course=&field=&level=&exam=&maxIncome=&status=&popular=&q=&sort=
 async function listSchemes(req, res) {
@@ -20,14 +20,14 @@ async function listSchemes(req, res) {
   if (exam) list = list.filter(s => (s.examTags || []).includes(exam));
   if (maxIncome) list = list.filter(s => s.maxIncome == null || s.maxIncome >= Number(maxIncome));
   if (popular === 'true') list = list.filter(s => s.popular);
-  if (status && status !== 'all') list = list.filter(s => { const d = daysUntil(s.deadline); const closed = d != null && d < 0; return status === 'closed' ? closed : !closed; });
+  if (status && status !== 'all') list = list.filter(s => availability(s) === status);
   if (sort === 'deadline') list.sort((a, b) => new Date(a.deadline || '2999-01-01') - new Date(b.deadline || '2999-01-01'));
   else if (sort === 'amount') list.sort((a, b) => (b.amountValue || 0) - (a.amountValue || 0));
   else if (sort === 'popular') list.sort((a, b) => (b.popular ? 1 : 0) - (a.popular ? 1 : 0));
   else list.sort((a, b) => a.name.localeCompare(b.name));
-  res.json({ count: list.length, schemes: list });
+  res.json({ count: list.length, schemes: list.map(s => ({ ...s, availability: availability(s) })) });
 }
-async function getScheme(req, res) { const s = await db.getSchemeById(req.params.id); if (!s) return res.status(404).json({ error: 'Scheme not found.' }); res.json({ scheme: s }); }
+async function getScheme(req, res) { const s = await db.getSchemeById(req.params.id); if (!s) return res.status(404).json({ error: 'Scheme not found.' }); res.json({ scheme: { ...s, availability: availability(s) } }); }
 async function createScheme(req, res) {
   const b = req.body || {}; if (!b.name || !b.provider || !b.type) return res.status(400).json({ error: 'name, provider and type are required.' });
   const s = await db.createScheme({ ...b, id: uuid() }); await audit(req, 'scheme.create', 'scheme', s.id, { name: s.name }); res.status(201).json({ scheme: s });
@@ -53,7 +53,7 @@ async function similarSchemes(req, res) {
 }
 async function staleSchemes(req, res) {
   const days = Math.max(1, Number(req.query.days) || 90), l = await db.listStaleSchemes(days);
-  res.json({ days, count: l.length, schemes: l.map(s => ({ id: s.id, name: s.name, provider: s.provider, lastVerified: s.lastVerified })) });
+  res.json({ days, count: l.length, schemes: l.map(s => ({ id: s.id, name: s.name, provider: s.provider, lastVerified: s.lastVerified, verified: s.verified })) });
 }
 async function importCsv(req, res) {
   const { csv, dryRun } = req.body || {};
@@ -66,4 +66,17 @@ async function importCsv(req, res) {
   const result = valid.length ? await db.bulkUpsertSchemes(valid) : { created: 0, updated: 0 };
   await audit(req, 'scheme.import', 'scheme', null, { ...result, skipped: errors.length }); res.json({ ...result, skipped: errors.length, errors });
 }
-module.exports = { listSchemes, getScheme, createScheme, updateScheme, setPublished, deleteScheme, similarSchemes, staleSchemes, importCsv };
+async function sourceUpdates(req, res) {
+  if (req.user.institution) return res.status(403).json({ error: 'Only a global administrator can review source updates.' });
+  res.json({ updates: await db.listScholarshipUpdates() });
+}
+async function decideSourceUpdate(req, res) {
+  if (req.user.institution) return res.status(403).json({ error: 'Only a global administrator can review source updates.' });
+  const { decision } = req.body || {};
+  if (!['approve','reject'].includes(decision) || !/^[a-f0-9]{64}$/.test(req.params.id)) return res.status(400).json({ error: 'Invalid update decision.' });
+  const status = await db.decideScholarshipUpdate(req.params.id, decision, req.user);
+  if (status === 'missing') return res.status(404).json({ error: 'Update not found.' });
+  if (status === 'conflict') return res.status(409).json({ status, error: 'The scheme changed since this proposal was created. Wait for a fresh source check.' });
+  res.json({ status });
+}
+module.exports = { sourceUpdates, decideSourceUpdate, listSchemes, getScheme, createScheme, updateScheme, setPublished, deleteScheme, similarSchemes, staleSchemes, importCsv };

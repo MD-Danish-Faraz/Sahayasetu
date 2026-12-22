@@ -1,0 +1,98 @@
+name: Scholarship updates
+on:
+  schedule:
+    - cron: '17 */6 * * *'
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'sahayasetu-backend/src/automation/**'
+      - 'sahayasetu-backend/src/utils/availability.js'
+      - 'sahayasetu-backend/src/db/**'
+      - 'sahayasetu-backend/src/controllers/schemes.controller.js'
+      - 'sahayasetu-backend/src/routes/schemes.routes.js'
+      - 'sahayasetu-backend/test/scholarship-updates*.test.js'
+      - '.github/workflows/scholarship-updates.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: scholarship-updates-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test sahayasetu-backend/test/scholarship-updates.test.js
+  check:
+    # Never pass a production credential to pull request code or feature branches.
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: sahayasetu-backend
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --ignore-scripts --omit=optional
+      - name: Check published records and permitted sources
+        run: node src/automation/sync.js
+        env:
+          SCHOLARSHIP_SYNC_DATABASE_URL: ${{ secrets.SCHOLARSHIP_SYNC_DATABASE_URL }}
+          AUTO_APPLY_TRUSTED_DEADLINES: ${{ vars.AUTO_APPLY_TRUSTED_DEADLINES }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: scholarship-update-report
+          path: sahayasetu-backend/automation-report/
+          if-no-files-found: warn
+          retention-days: 14
+  integration:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: testuser
+          POSTGRES_PASSWORD: testpassword
+          POSTGRES_DB: scholarship_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U testuser -d scholarship_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    defaults:
+      run:
+        working-directory: sahayasetu-backend
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --omit=optional
+      - name: SQLite integration
+        run: node --test test/scholarship-updates-db.test.js
+      - name: PostgreSQL integration
+        run: node --test test/scholarship-updates-db.test.js
+        env:
+          DB_CLIENT: postgres
+          DATABASE_URL: postgresql://testuser:testpassword@localhost:5432/scholarship_test
+          PGSSL: 'false'
