@@ -16,10 +16,10 @@ async function run() {
   if (!Array.isArray(api.schemes)) throw new Error('Scholarship API did not return a schemes list');
   const schemes = api.schemes.filter(s => s.type === 'scholarship' && s.active === true);
   const report = { checkedAt: new Date().toISOString(), dateInIndia: indiaDate(), schemes: schemes.length,
-    availability: {}, needingReview: [], sourceResults: [], proposals: [], discoveries: [], errors: [], enabledSources: 0 };
+    availability: {}, needingReview: [], sourceResults: [], proposals: [], discoveries: [], observations: [], errors: [], enabledSources: 0 };
   const enabled = cfg.sources.filter(s => s.enabled === true);
   report.enabledSources = enabled.length;
-  const monitoredIds = new Set(enabled.flatMap(s => s.kind === 'json' ? (s.mappings || []).map(m => m.schemeId) : [s.schemeId]));
+  const monitoredIds = new Set(enabled.flatMap(s => s.kind !== 'page' ? (s.mappings || []).map(m => m.schemeId) : [s.schemeId]));
   for (const s of schemes) {
     const status = availability(s);
     report.availability[status] = (report.availability[status] || 0) + 1;
@@ -30,6 +30,7 @@ async function run() {
     }
   }
   let db = null;
+  report.database = 'report-only (no sync secret configured)';
   if (enabled.length && process.env.SCHOLARSHIP_SYNC_DATABASE_URL) {
     process.env.DATABASE_URL = process.env.SCHOLARSHIP_SYNC_DATABASE_URL;
     process.env.PGSSL_VERIFY = 'true';
@@ -37,11 +38,23 @@ async function run() {
     db = require('../db/postgresRepo');
   }
   try {
+    if (db) {
+      try {
+        if (!await db.checkScholarshipSyncAccess()) throw new Error('Missing grants');
+        report.database = 'connected; SELECT and INSERT permissions confirmed';
+      } catch (_) {
+        report.database = 'connection or permission check failed';
+        report.errors.push({ error: 'Sync database preflight failed; check the secret and restricted role grants.' });
+        await db.close();
+        db = null;
+      }
+    }
     for (const source of enabled) {
       try {
         const result = await checkSource(source, schemes);
         report.sourceResults.push({ id: source.id, url: source.url, proposals: result.proposals.length, discoveries: result.discoveries.length, errors: result.errors.length });
         report.discoveries.push(...result.discoveries);
+        report.observations.push(...(result.observations || []));
         report.errors.push(...result.errors.map(error => ({ source: source.id, ...error })));
         for (const p of result.proposals) {
           let outcome = 'report-only';
@@ -67,6 +80,7 @@ async function run() {
   await fs.mkdir('automation-report', { recursive: true });
   await fs.writeFile('automation-report/scholarship-updates.json', JSON.stringify(report, null, 2));
   console.log('Checked ' + report.schemes + ' published scholarships; ' + report.enabledSources + ' approved sources; ' + report.proposals.length + ' proposals; ' + report.discoveries.length + ' discoveries; ' + report.errors.length + ' errors.');
+  console.log('Database: ' + report.database);
   if (!report.enabledSources) console.log('No provider sources enabled. The report lists records needing manual verification; no external data collected.');
   if (report.errors.length) process.exitCode = 1;
 }

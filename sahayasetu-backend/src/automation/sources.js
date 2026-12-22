@@ -1,4 +1,5 @@
 const { norm, httpsUrl, validatePatch, makeProposal, parsePublishedDate } = require('./changes');
+const { validDate, daysUntil } = require('../utils/availability');
 
 // Sources are opt-in: only configure a provider endpoint/page after checking its
 // automation terms and any robots restrictions. Never follow HTTP redirects.
@@ -31,7 +32,7 @@ function approvedSource(source) {
   if (!source || source.enabled !== true) return false;
   if (!source.id || typeof source.permissionNote !== 'string' || !source.permissionNote.trim()) throw new Error('Enabled source requires documented permission');
   httpsUrl(source.url);
-  if (!['json','page'].includes(source.kind)) throw new Error('Unknown source kind');
+  if (!['json','page','scholarkhoj'].includes(source.kind)) throw new Error('Unknown source kind');
   return true;
 }
 // JSON is a provider-approved, normalized feed: {items:[{id,name,deadline,...}]}.
@@ -87,9 +88,90 @@ function proposalFromPage(source, body, schemes) {
   const p = makeProposal(s, { deadline }, source.url, matches[0][0].slice(0, 1000));
   return { proposals: p ? [{ ...p, autoApply: false }] : [], discoveries: [], errors: [] };
 }
+// ScholarKhoj is a third-party, publicly documented read-only API, not an
+// official provider. Its records are suggestions only. Never auto-approve them.
+const SCHOLARKHOJ_URL = 'https://scholarkhoj.com/api/v1/scholarships';
+async function fetchScholarKhoj(source, options) {
+  if (httpsUrl(source.url) !== SCHOLARKHOJ_URL) throw new Error('Unexpected ScholarKhoj endpoint');
+  const records = [], cursors = new Set();
+  let cursor = null;
+  for (let i = 0; i < 10; i++) {
+    const url = new URL(SCHOLARKHOJ_URL);
+    url.searchParams.set('status', 'all');
+    url.searchParams.set('limit', '50');
+    if (cursor) url.searchParams.set('cursor', cursor);
+    const page = JSON.parse(await fetchText(url.href, options));
+    if (!Array.isArray(page.data) || page.data.length > 50 ||
+        typeof page.data_updated_at !== 'string' || !Number.isFinite(Date.parse(page.data_updated_at)) ||
+        !Object.hasOwn(page, 'next_cursor')) throw new Error('Unexpected ScholarKhoj response');
+    records.push(...page.data);
+    if (page.next_cursor === null) return records;
+    if (typeof page.next_cursor !== 'string' || !page.next_cursor || page.next_cursor.length > 500 ||
+        cursors.has(page.next_cursor)) throw new Error('Invalid ScholarKhoj pagination');
+    cursor = page.next_cursor;
+    cursors.add(cursor);
+  }
+  throw new Error('ScholarKhoj pagination limit exceeded; no partial feed applied');
+}
+function proposalsFromScholarKhoj(source, records, schemes, now = new Date()) {
+  if (!Array.isArray(records) || records.length > 500 || !Array.isArray(source.mappings))
+    throw new Error('Malformed ScholarKhoj feed or mapping');
+  const items = new Map(), mapped = new Set(), targets = new Set();
+  for (const x of records) {
+    if (!x || typeof x.id !== 'string' || !x.id || typeof x.title !== 'string' || !x.title.trim() || items.has(x.id))
+      throw new Error('Invalid or duplicate ScholarKhoj ID');
+    items.set(x.id, x);
+  }
+  const proposals = [], errors = [], observations = [], discoveries = [];
+  for (const m of source.mappings) {
+    if (mapped.has(m.externalId) || targets.has(m.schemeId)) throw new Error('Duplicate ScholarKhoj mapping');
+    mapped.add(m.externalId); targets.add(m.schemeId);
+    try {
+      const x = items.get(m.externalId), s = schemeFor(m, schemes);
+      if (!x || x.type !== 'scholarship' || !m.expectedName || norm(x.title) !== norm(m.expectedName))
+        throw new Error('Exact ScholarKhoj identity not found');
+      const officialUrl = httpsUrl(x.official_url);
+      if (!Array.isArray(m.officialHosts) || !m.officialHosts.includes(new URL(officialUrl).hostname))
+        throw new Error('ScholarKhoj official link does not match approved provider host');
+      const status = x.status;
+      if (!['upcoming','open','closing-soon','closed','archived'].includes(status))
+        throw new Error('Invalid ScholarKhoj application status');
+      const verified = typeof x.last_verified === 'string' ? x.last_verified.slice(0, 10) : null;
+      const age = daysUntil(verified, now);
+      const fresh = age !== null && age <= 0 && age >= -90;
+      const deadline = x.deadline === null ? null : x.deadline;
+      if (deadline !== null && !validDate(deadline)) throw new Error('Invalid ScholarKhoj deadline');
+      const observation = { source: source.id, schemeId: s.id, status, deadline, officialUrl,
+        lastVerifiedBySource: verified, fresh, actionable: false };
+      observations.push(observation);
+      if (!fresh || deadline === null || status === 'upcoming' || status === 'archived') continue;
+      // A closed portal can stop accepting submissions before its published
+      // deadline. Do not create a date-only change that suggests it is open.
+      const remaining = daysUntil(deadline, now);
+      if ((status === 'closed' && remaining >= 0) ||
+          ((status === 'open' || status === 'closing-soon') && remaining < 0)) continue;
+      observation.actionable = true;
+      const evidence = 'ScholarKhoj API (' + x.id.slice(0, 180) + '), source checked ' + verified +
+        ', status ' + status + '. Verify the date on the official provider page before approval. ' +
+        'https://scholarkhoj.com/scholarships/' + encodeURIComponent(x.id);
+      const p = makeProposal(s, { deadline }, officialUrl, evidence.slice(0, 1000));
+      if (p) proposals.push({ ...p, autoApply: false });
+    } catch (e) { errors.push({ schemeId: m.schemeId, error: e.message }); }
+  }
+  for (const x of records) {
+    if (mapped.has(x.id)) continue;
+    let officialUrl = null;
+    try { officialUrl = httpsUrl(x.official_url); } catch (_) {}
+    discoveries.push({ externalId: x.id.slice(0, 150), name: x.title.slice(0, 240),
+      deadline: validDate(x.deadline) ? x.deadline : null, officialUrl,
+      possibleExistingIds: schemes.filter(s => norm(s.name) === norm(x.title)).map(s => s.id), sourceUrl: SCHOLARKHOJ_URL });
+  }
+  return { proposals, errors, discoveries, observations };
+}
 async function checkSource(source, schemes, options) {
   if (!approvedSource(source)) return { proposals: [], discoveries: [], errors: [], skipped: true };
+  if (source.kind === 'scholarkhoj') return proposalsFromScholarKhoj(source, await fetchScholarKhoj(source, options), schemes);
   const text = await fetchText(source.url, options);
   return source.kind === 'json' ? proposalsFromJson(source, JSON.parse(text), schemes) : proposalFromPage(source, text, schemes);
 }
-module.exports = { fetchText, approvedSource, proposalsFromJson, proposalFromPage, checkSource };
+module.exports = { fetchText, approvedSource, proposalsFromJson, proposalFromPage, checkSource, fetchScholarKhoj, proposalsFromScholarKhoj };

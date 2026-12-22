@@ -89,6 +89,10 @@ const mapUpdate = r => ({ id: r.id, schemeId: r.scheme_id, name: r.name,
   expectedUrl: r.expected_url, sourceUrl: r.source_url, evidence: r.evidence,
   before: r.before_values, after: r.after_values, status: r.status,
   checkedAt: r.checked_at, decidedAt: r.decided_at, decidedBy: r.decided_by });
+async function checkScholarshipSyncAccess() {
+  const r = await one("SELECT has_table_privilege(current_user, 'public.scholarship_updates', 'SELECT') AS can_select, has_table_privilege(current_user, 'public.scholarship_updates', 'INSERT') AS can_insert");
+  return r?.can_select === true && r?.can_insert === true;
+}
 async function storeScholarshipUpdate(p) {
   validatePatch(p.after);
   const r = await q(
@@ -205,7 +209,7 @@ async function listStudentsWithProfiles() { const out = []; for (const r of awai
 module.exports = { init, createUser, getUserByEmail, getUserById, getUserByReferralCode, countReferrals, updateUserPassword, updateUserProfileMeta, setEmailVerified, setTotpSecret, setTotpEnabled, deleteUser,
   createEmailVerificationToken, consumeEmailVerificationToken, getProfileByUserId, upsertProfile,
   listSchemes, getSchemeById, createScheme, updateScheme, setSchemeActive, deleteScheme, schemeCount, bulkUpsertSchemes, listStaleSchemes,
-  storeScholarshipUpdate, listScholarshipUpdates, decideScholarshipUpdate, close,
+  storeScholarshipUpdate, listScholarshipUpdates, decideScholarshipUpdate, checkScholarshipSyncAccess, close,
   listSavedByUser, saveScheme, unsaveScheme, listApplicationsByUser, listApplicationsForAdmin, getApplicationById, getApplicationByUserScheme, findApplicationByReference,
   createApplication, updateApplicationStatus, getApplicationHistory, deleteApplication,
   listDocumentsByUserScheme, listDocumentsByUser, getDocument, getDocumentById, upsertDocumentStatus, attachFileToDocument, setDocumentVerified, setDocumentRejected,

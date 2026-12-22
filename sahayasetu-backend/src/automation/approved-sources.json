@@ -1,3 +1,80 @@
 {
-  "sources": []
+  "sources": [
+    {
+      "id": "scholarkhoj-public-api",
+      "kind": "scholarkhoj",
+      "enabled": true,
+      "permissionNote": "Documented free public API for apps (https://scholarkhoj.com/developers/). No key required; limit below 60 requests/min; display official links and ask users to confirm details. Use only documented API, not website scraping. Review-only; independent data aggregator.",
+      "url": "https://scholarkhoj.com/api/v1/scholarships",
+      "autoApplyDeadline": false,
+      "mappings": [
+        {
+          "externalId": "aicte-pragati-scholarship",
+          "expectedName": "AICTE Pragati Scholarship for Girl Students",
+          "schemeId": "sch_pragati",
+          "expectedUrl": "https://scholarships.gov.in",
+          "officialHosts": [
+            "scholarships.gov.in",
+            "www.aicte.gov.in",
+            "aicte.gov.in"
+          ]
+        },
+        {
+          "externalId": "aicte-saksham-scholarship",
+          "expectedName": "AICTE Saksham Scholarship for Specially-Abled Students",
+          "schemeId": "sch_saksham",
+          "expectedUrl": "https://scholarships.gov.in",
+          "officialHosts": [
+            "scholarships.gov.in",
+            "www.aicte.gov.in",
+            "aicte.gov.in"
+          ]
+        },
+        {
+          "externalId": "aicte-swanath-scholarship",
+          "expectedName": "AICTE Swanath Scholarship Scheme",
+          "schemeId": "sch_swanath",
+          "expectedUrl": "https://scholarships.gov.in",
+          "officialHosts": [
+            "scholarships.gov.in",
+            "www.aicte.gov.in",
+            "aicte.gov.in"
+          ]
+        },
+        {
+          "externalId": "pm-usp-central-sector-scheme-of-scholarship-for-college-and-university-students",
+          "expectedName": "PM-USP Central Sector Scheme of Scholarship for College and University Students (CSSS) — Merit-Based",
+          "schemeId": "sch_css",
+          "expectedUrl": "https://scholarships.gov.in",
+          "officialHosts": [
+            "scholarships.gov.in",
+            "www.education.gov.in",
+            "education.gov.in"
+          ]
+        },
+        {
+          "externalId": "ishan-uday-special-scholarship-scheme-for-ner-merit-based-scheme",
+          "expectedName": "UGC Ishan Uday Scholarship for North Eastern Region Students",
+          "schemeId": "sch_ishan",
+          "expectedUrl": "https://scholarships.gov.in",
+          "officialHosts": [
+            "scholarships.gov.in",
+            "www.ugc.gov.in",
+            "ugc.gov.in"
+          ]
+        },
+        {
+          "externalId": "reliance-foundation-undergraduate-scholarships",
+          "expectedName": "Reliance Foundation Undergraduate Scholarships",
+          "schemeId": "sch_reliance_ug",
+          "expectedUrl": "https://scholarships.reliancefoundation.org/",
+          "officialHosts": [
+            "scholarships.reliancefoundation.org",
+            "www.reliancefoundation.org",
+            "reliancefoundation.org"
+          ]
+        }
+      ]
+    }
+  ]
 }

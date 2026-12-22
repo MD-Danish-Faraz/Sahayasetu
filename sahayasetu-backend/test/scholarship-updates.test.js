@@ -91,3 +91,68 @@ test('fetch uses no redirects and bounds response size',async()=>{
   await assert.rejects(fetchText(url,{fetchImpl,maxBytes:2}),/too large/);
   await assert.rejects(fetchText(url,{fetchImpl:async()=>new Response('blocked',{status:403})}),/HTTP 403/);
 });
+
+const { fetchScholarKhoj, proposalsFromScholarKhoj } = require('../src/automation/sources');
+const khoj = {
+  id: 'scholarkhoj', kind: 'scholarkhoj', enabled: true, permissionNote: 'API fixture',
+  url: 'https://scholarkhoj.com/api/v1/scholarships', autoApplyDeadline: true,
+  mappings: [{ externalId: 'test-scholarship', expectedName: 'Test Scholarship', schemeId: scheme.id,
+    expectedUrl: scheme.officialUrl, officialHosts: ['foundation.example'] }]
+};
+const khojItem = (patch = {}) => ({
+  id: 'test-scholarship', title: 'Test Scholarship', type: 'scholarship',
+  deadline: '2027-01-31', status: 'open', last_verified: '2026-12-21',
+  official_url: scheme.officialUrl, amount: { text: 'something', max_inr: 10000 }, ...patch
+});
+const now = new Date('2026-12-22T12:00:00Z');
+test('ScholarKhoj creates only deadline proposals, with official link, attribution and mandatory review', () => {
+  const result = proposalsFromScholarKhoj(khoj, [khojItem()], [scheme], now);
+  assert.equal(result.errors.length, 0);
+  assert.deepEqual(result.proposals[0].after, { deadline: '2027-01-31' });
+  assert.equal(result.proposals[0].sourceUrl, scheme.officialUrl);
+  assert.match(result.proposals[0].evidence, /ScholarKhoj API/);
+  assert.equal(result.proposals[0].autoApply, false);
+  assert.equal(result.observations[0].status, 'open');
+});
+test('ScholarKhoj unknown, stale, future verification and inconsistent dates never overwrite', () => {
+  for (const patch of [
+    { deadline: null, status: 'closed' },
+    { last_verified: '2025-12-21' },
+    { last_verified: '2026-12-23' },
+    { last_verified: null },
+    { status: 'archived' },
+    { status: 'upcoming' },
+    { status: 'closed' },
+    { deadline: '2026-12-01' }
+  ]) {
+    const r = proposalsFromScholarKhoj(khoj, [khojItem(patch)], [scheme], now);
+    assert.equal(r.proposals.length, 0);
+    assert.equal(r.observations.length, 1);
+  }
+});
+test('ScholarKhoj requires exact identity and approved official host, and never guesses new IDs', () => {
+  for (const patch of [{ title: 'Other Scholarship' }, { official_url: 'https://wrong.example/' }, { deadline: '2027-02-30' }]) {
+    const r = proposalsFromScholarKhoj(khoj, [khojItem(patch)], [scheme], now);
+    assert.equal(r.proposals.length, 0);
+    assert.equal(r.errors.length, 1);
+  }
+  const r = proposalsFromScholarKhoj(khoj, [khojItem(), khojItem({ id: 'other', title: 'Other Scholarship' })], [scheme], now);
+  assert.equal(r.discoveries.length, 1);
+  assert.throws(() => proposalsFromScholarKhoj(khoj, [khojItem(), khojItem()], [scheme], now));
+});
+test('ScholarKhoj fetches documented all-status pages with bounded cursor pagination', async () => {
+  let calls = 0;
+  const fetchImpl = async uri => {
+    const u = new URL(uri);
+    assert.equal(u.origin, 'https://scholarkhoj.com');
+    assert.equal(u.searchParams.get('status'), 'all');
+    const cursor = u.searchParams.get('cursor');
+    calls++;
+    assert.equal(cursor, calls === 1 ? null : 'page2');
+    return new Response(JSON.stringify({ data: [khojItem({ id: String(calls) })], data_updated_at: '2026-12-22T04:00:00Z',
+      next_cursor: calls === 1 ? 'page2' : null }));
+  };
+  assert.equal((await fetchScholarKhoj(khoj, { fetchImpl })).length, 2);
+  await assert.rejects(fetchScholarKhoj(khoj, { fetchImpl: async () => new Response(JSON.stringify({ data: [], data_updated_at: '2026-12-22T04:00:00Z', next_cursor: 'repeat' })) }), /pagination/);
+  await assert.rejects(fetchScholarKhoj({ ...khoj, url: 'https://wrong.example/' }, { fetchImpl }), /endpoint/);
+});

@@ -31,6 +31,27 @@ jobs:
         with:
           node-version: '22'
       - run: node --test sahayasetu-backend/test/scholarship-updates.test.js
+      # Public API contract check; no database credential or student data.
+      - name: Check ScholarKhoj live API contract
+        if: github.event_name == 'pull_request'
+        working-directory: sahayasetu-backend
+        run: |
+          node - <<'NODE'
+          const config = require('./src/automation/approved-sources.json');
+          const { checkSource } = require('./src/automation/sources');
+          (async () => {
+            for (const source of config.sources.filter(s => s.enabled && s.kind === 'scholarkhoj')) {
+              const fixtures = source.mappings.map(m => ({
+                id: m.schemeId, name: m.expectedName, officialUrl: m.expectedUrl,
+                type: 'scholarship', active: true, deadline: null
+              }));
+              const result = await checkSource(source, fixtures);
+              for (const error of result.errors) console.error(error.schemeId, error.error);
+              console.log('Public API returned ' + result.observations.length + ' matched records and ' + result.discoveries.length + ' discovery candidates.');
+              if (result.errors.length || result.observations.length !== fixtures.length) process.exitCode = 1;
+            }
+          })().catch(() => { console.error('Live public API check failed.'); process.exitCode = 1; });
+          NODE
   check:
     # Never pass a production credential to pull request code or feature branches.
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
