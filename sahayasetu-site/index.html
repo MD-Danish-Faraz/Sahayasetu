@@ -292,6 +292,41 @@ section{padding:76px 0;}
 .crit-fail .crit-text{color:var(--danger);}
 .crit-verify .crit-text{color:var(--warning);}
 
+/* ===== colour themes: blue = scholarships, green = government schemes, orange = Karnataka, purple = private / CSR ===== */
+.tone-blue  {--tone:#1D4ED8;--tone-bright:#3B82F6;--tone-tint:#E8F0FE;--tone-ink:#1E40AF;--tone-on:#fff;}
+.tone-green {--tone:#047857;--tone-bright:#10B981;--tone-tint:#E3F7EE;--tone-ink:#065F46;--tone-on:#fff;}
+.tone-orange{--tone:#C2410C;--tone-bright:#F97316;--tone-tint:#FFF1E6;--tone-ink:#9A3412;--tone-on:#fff;}
+.tone-purple{--tone:#6D28D9;--tone-bright:#8B5CF6;--tone-tint:#F1EBFE;--tone-ink:#5B21B6;--tone-on:#fff;}
+:root[data-theme="dark"] .tone-blue  {--tone:#60A5FA;--tone-bright:#60A5FA;--tone-tint:#172554;--tone-ink:#BFDBFE;--tone-on:#0B1220;}
+:root[data-theme="dark"] .tone-green {--tone:#34D399;--tone-bright:#34D399;--tone-tint:#052E22;--tone-ink:#A7F3D0;--tone-on:#0B1220;}
+:root[data-theme="dark"] .tone-orange{--tone:#FB923C;--tone-bright:#FB923C;--tone-tint:#3B1707;--tone-ink:#FED7AA;--tone-on:#0B1220;}
+:root[data-theme="dark"] .tone-purple{--tone:#A78BFA;--tone-bright:#A78BFA;--tone-tint:#2A1A55;--tone-ink:#DDD6FE;--tone-on:#0B1220;}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]) .tone-blue  {--tone:#60A5FA;--tone-bright:#60A5FA;--tone-tint:#172554;--tone-ink:#BFDBFE;--tone-on:#0B1220;}
+  :root:not([data-theme="light"]) .tone-green {--tone:#34D399;--tone-bright:#34D399;--tone-tint:#052E22;--tone-ink:#A7F3D0;--tone-on:#0B1220;}
+  :root:not([data-theme="light"]) .tone-orange{--tone:#FB923C;--tone-bright:#FB923C;--tone-tint:#3B1707;--tone-ink:#FED7AA;--tone-on:#0B1220;}
+  :root:not([data-theme="light"]) .tone-purple{--tone:#A78BFA;--tone-bright:#A78BFA;--tone-tint:#2A1A55;--tone-ink:#DDD6FE;--tone-on:#0B1220;}
+}
+.scheme-card[class*="tone-"]{border-top:5px solid var(--tone-bright);background:linear-gradient(180deg,var(--tone-tint) 0,var(--surface) 110px);}
+.badge-tone{background:var(--tone);color:var(--tone-on);}
+.badge-tone-soft{background:var(--tone-tint);color:var(--tone-ink);box-shadow:inset 0 0 0 1px var(--tone-bright);}
+.tone-tile{border-top:5px solid var(--tone-bright)!important;background:linear-gradient(180deg,var(--tone-tint) 0,var(--surface) 90px)!important;}
+.tone-tile:hover{box-shadow:0 8px 22px -10px var(--tone-bright);}
+.tone-tile .icon-btn{background:var(--tone)!important;color:var(--tone-on)!important;}
+.tone-tile h3,.tone-tile h4{color:var(--tone-ink);}
+.tab-btn.tone-blue.active,.tab-btn.tone-green.active{color:var(--tone);border-color:var(--tone-bright);}
+.tab-btn.tone-blue,.tab-btn.tone-green{color:var(--tone-ink);}
+.legend{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:.8rem;color:var(--ink-soft);margin:-6px 0 16px;}
+.legend span{display:inline-flex;align-items:center;gap:6px;}
+.legend i{width:12px;height:12px;border-radius:4px;display:inline-block;}
+#app-header::before{content:"";display:block;height:4px;background:linear-gradient(90deg,#3B82F6 0 25%,#8B5CF6 25% 50%,#F97316 50% 75%,#10B981 75% 100%);}
+.site-footer{border-top:5px solid transparent;border-image:linear-gradient(90deg,#3B82F6,#8B5CF6,#F97316,#10B981) 1;}
+.section-head h2::after{content:"";display:block;width:68px;height:4px;border-radius:4px;margin-top:10px;background:linear-gradient(90deg,#3B82F6,#8B5CF6,#F97316,#10B981);}
+.hero-colour{background:radial-gradient(900px 380px at 6% 0%,rgba(59,130,246,.18),transparent 60%),radial-gradient(700px 360px at 96% 8%,rgba(139,92,246,.16),transparent 60%),radial-gradient(620px 320px at 62% 100%,rgba(249,115,22,.13),transparent 60%),radial-gradient(520px 280px at 0% 100%,rgba(16,185,129,.13),transparent 60%);}
+.band-green{background:linear-gradient(180deg,rgba(16,185,129,.10),transparent 90%);}
+.band-orange{background:linear-gradient(180deg,rgba(249,115,22,.11),transparent 90%);}
+.band-purple{background:linear-gradient(180deg,rgba(139,92,246,.09),transparent 90%);}
+
 /* scheme card */
 .scheme-card{display:flex;flex-direction:column;gap:12px;position:relative;}
 .scheme-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;}
@@ -479,7 +514,7 @@ async function apiRequest(path, opts){
   try{
     res = await fetch(API_BASE+path, Object.assign({}, opts, {headers}));
   }catch(e){
-    throw new Error('Could not reach the SahayaSetu API. Check API_BASE in config.js and that the backend is running.');
+    const ne = new Error('Could not reach the SahayaSetu server at '+API_BASE+'. Open #/status on this site to see why.'); ne.network = true; throw ne;
   }
   let data = null;
   try{ data = await res.json(); }catch(e){ /* e.g. 204 No Content */ }
@@ -833,7 +868,7 @@ window.setLang = setLang;
 /* ==================================================================
    ROUTER
    ================================================================== */
-const ROUTES = ['privacy','terms','disclaimer','contact','notfound','landing','register','login','reset','verify','wizard','results','scheme','explore','dashboard','saved','applications','documents','admin','applicants','insights','settings','calendar','compare','help','about','track'];
+const ROUTES = ['status','privacy','terms','disclaimer','contact','notfound','landing','register','login','reset','verify','wizard','results','scheme','explore','dashboard','saved','applications','documents','admin','applicants','insights','settings','calendar','compare','help','about','track'];
 function navigate(name,params){
   params = params||{};
   if((name==='wizard'||name==='results'||name==='dashboard'||name==='saved'||name==='applications'||name==='documents'||name==='settings') && !App.user){
@@ -887,10 +922,14 @@ async function router(){
   // Guard direct links / typed URLs too, not only in-app buttons.
   if((AUTH_ROUTES.includes(name)||ADMIN_ROUTES.includes(name)) && !App.user){ toast('Please log in to continue.'); location.replace('#/login'); return; }
   if(ADMIN_ROUTES.includes(name) && App.user.role!=='admin'){ toast('Administrator access only.'); location.replace('#/dashboard'); return; }
+  if(!App.schemes.length && name!=='status'){ try{ await loadSchemes(); App.connectionError = null; }catch(e){ App.connectionError = e; } }
   try{ await renderRoute(); }
   catch(err){
     console.error(err);
-    $('#main-content').innerHTML = `<section style="padding-top:80px;"><div class="wrap center" style="max-width:560px;"><h1 style="font-size:1.8rem;">Something went wrong</h1><p>This page couldn't be shown. Please try again — your data is safe.</p><div class="flex-gap" style="justify-content:center;"><button class="btn btn-primary" onclick="location.reload()">Reload</button><button class="btn btn-outline" onclick="navigate('landing')">Go to home</button></div></div></section>`;
+    $('#main-content').innerHTML = `<section style="padding-top:80px;"><div class="wrap center" style="max-width:560px;"><h1 style="font-size:1.8rem;">Something went wrong</h1><p>This page couldn't be shown. Please try again — your data is safe.</p><p class="small muted">${esc(String(err && err.message || err))}</p><div class="flex-gap" style="justify-content:center;"><button class="btn btn-primary" onclick="location.reload()">Reload</button><button class="btn btn-outline" onclick="navigate('landing')">Go to home</button></div></div></section>`;
+  }
+  if(App.connectionError && !['status','privacy','terms','disclaimer','contact','about','help','notfound'].includes(name)){
+    const mc = $('#main-content'); if(mc) mc.insertAdjacentHTML('afterbegin', connectionProblemHTML());
   }
   renderHeader();
   updateSeo();
@@ -1129,7 +1168,7 @@ function heroIllustration(){
 }
 function landingView(){
   return `
-  <section style="padding-top:56px;">
+  <section class="hero-colour" style="padding-top:56px;">
     <div class="wrap" style="display:grid;grid-template-columns:1.05fr 0.95fr;gap:52px;align-items:center;">
       <div>
         <span class="kicker">${t("Find the support you're eligible for.")}</span>
@@ -1148,12 +1187,12 @@ function landingView(){
   <section style="padding-top:0;">
     <div class="wrap">
       <div class="grid grid-2">
-        <button class="card card-pad shadow-hover" style="text-align:left;cursor:pointer;border:1px solid var(--border);" onclick="goExploreWith({type:'scholarship'})">
+        <button class="card card-pad shadow-hover tone-blue tone-tile" style="text-align:left;cursor:pointer;border:1px solid var(--border);" onclick="goExploreWith({type:'scholarship'})">
           <div class="icon-btn" style="margin-bottom:12px;pointer-events:none;color:var(--primary);">${icon('grad')}</div>
           <h3 style="margin-bottom:4px;">Scholarships</h3>
           <p class="small" style="margin:0;"><strong>${App.schemes.filter(s=>s.type==='scholarship').length}</strong> scholarships and fellowships — central, state and private — for school, college and research.</p>
         </button>
-        <button class="card card-pad shadow-hover" style="text-align:left;cursor:pointer;border:1px solid var(--border);" onclick="goExploreWith({type:'government'})">
+        <button class="card card-pad shadow-hover tone-green tone-tile" style="text-align:left;cursor:pointer;border:1px solid var(--border);" onclick="goExploreWith({type:'government'})">
           <div class="icon-btn" style="margin-bottom:12px;pointer-events:none;color:var(--primary);">${icon('shield')}</div>
           <h3 style="margin-bottom:4px;">Government schemes</h3>
           <p class="small" style="margin:0;"><strong>${App.schemes.filter(s=>s.type==='government').length}</strong> welfare schemes for farmers, women, youth, senior citizens, housing, health, jobs and more — central and Karnataka.</p>
@@ -1162,12 +1201,12 @@ function landingView(){
     </div>
   </section>
 
-  <section style="background:var(--surface);border-top:1px solid var(--border-soft);border-bottom:1px solid var(--border-soft);">
+  <section class="band-green" style="border-top:1px solid var(--border-soft);border-bottom:1px solid var(--border-soft);">
     <div class="wrap">
       <div class="section-head"><h2>Government schemes by category</h2><p>Pick the area of your life you need support in.</p></div>
       <div class="grid grid-4">
         ${THEMES.filter(t0=>t0!=='Education & Scholarships').map(th=>`
-          <button class="card card-pad shadow-hover" style="text-align:left;cursor:pointer;border:1px solid var(--border);width:100%;" onclick='goExploreWith(${JSON.stringify({type:'government',theme:th})})'>
+          <button class="card card-pad shadow-hover tone-tile tone-${toneForTheme(th)}" style="text-align:left;cursor:pointer;border:1px solid var(--border);width:100%;" onclick='goExploreWith(${JSON.stringify({type:'government',theme:th})})'>
             <div class="icon-btn" style="margin-bottom:12px;pointer-events:none;color:var(--primary);">${icon(THEME_ICONS[th]||'doc')}</div>
             <h4 style="margin:0 0 4px;">${esc(th)}</h4>
             <span class="small muted">${App.schemes.filter(s=>s.theme===th).length} scheme${App.schemes.filter(s=>s.theme===th).length===1?'':'s'}</span>
@@ -1176,7 +1215,7 @@ function landingView(){
     </div>
   </section>
 
-  <section>
+  <section class="band-orange">
     <div class="wrap">
       <div class="section-head"><h2>For Karnataka residents</h2><p>The state's guarantee schemes and other Karnataka programmes — with who can and can't claim them.</p></div>
       <div id="ka-spotlight" class="grid grid-3"><div class="loader"></div></div>
@@ -1184,7 +1223,7 @@ function landingView(){
     </div>
   </section>
 
-  <section style="background:var(--surface);border-top:1px solid var(--border-soft);border-bottom:1px solid var(--border-soft);">
+  <section class="band-purple" style="border-top:1px solid var(--border-soft);border-bottom:1px solid var(--border-soft);">
     <div class="wrap">
       <div class="section-head"><h2>Find schemes for you</h2><p>Start from who you are.</p></div>
       <div class="grid grid-4">
@@ -1197,8 +1236,8 @@ function landingView(){
           ['bookmark','Persons with disabilities',{audience:'Persons with disabilities'}],
           ['chart','Small business owners',{audience:'Entrepreneurs'}],
           ['grad','Students',{type:'scholarship'}],
-        ].map(([ic,label,f])=>`
-          <button class="card card-pad shadow-hover" style="text-align:left;cursor:pointer;border:1px solid var(--border);width:100%;" onclick='goExploreWith(${JSON.stringify(f)})'>
+        ].map(([ic,label,f],i)=>`
+          <button class="card card-pad shadow-hover tone-tile tone-${['blue','green','orange','purple'][i%4]}" style="text-align:left;cursor:pointer;border:1px solid var(--border);width:100%;" onclick='goExploreWith(${JSON.stringify(f)})'>
             <div class="icon-btn" style="margin-bottom:12px;pointer-events:none;color:var(--primary);">${icon(ic)}</div>
             <h4 style="margin:0;">${label}</h4>
           </button>`).join('')}
@@ -1388,7 +1427,7 @@ async function afterLandingRender(){
   renderFaqInto();
   wireQuiz();
   loadStories();
-  const schs = App.schemes.length? App.schemes : await loadSchemes();
+  const schs = App.schemes || [];
   const pick = (type,n)=>{ const l=schs.filter(s=>s.type===type); return l.filter(s=>s.popular).concat(l.filter(s=>!s.popular)).slice(0,n); };
   const empty = emptyStateHTML('Could not load schemes right now.','Check your internet connection and try again.');
   const a=$('#landing-scholarships'), b=$('#landing-govt'), k=$('#ka-spotlight');
@@ -1419,15 +1458,19 @@ function freshnessInfo(s){
   const days = Math.round((new Date() - new Date(String(s.lastVerified).slice(0,10)+'T00:00:00'))/86400000);
   return { stale: days>90, days, text: days<=0? 'Verified today' : days===1? 'Verified yesterday' : 'Verified '+days+' days ago' };
 }
+function toneOf(s){ if(s.level==='Karnataka') return 'orange'; if(s.type==='government') return 'green'; if(s.level==='Private') return 'purple'; return 'blue'; }
+const THEME_TONES = {"Education & Scholarships":"blue","Farmers & Agriculture":"green","Women & Child Welfare":"purple","Youth, Jobs & Skills":"blue","Health & Insurance":"orange","Housing":"orange","Food, Power & Transport":"green","Senior Citizens & Pensions":"purple","Business, Loans & Self-Employment":"blue","Banking, Insurance & Pensions":"green","Rural Livelihood":"orange"};
+const toneForTheme = t => THEME_TONES[t]||'blue';
+const COLOUR_LEGEND = `<div class="legend" aria-label="Colour guide"><span><i style="background:#3B82F6"></i>Scholarships (central &amp; state)</span><span><i style="background:#10B981"></i>Government schemes</span><span><i style="background:#F97316"></i>Karnataka</span><span><i style="background:#8B5CF6"></i>Private / CSR scholarships</span></div>`;
 function schemeCardHTML(s, evalResult){
   const saved = App.saved && App.saved.some(x=>x.schemeId===s.id);
   const dl = deadlineInfo(s);
-  return `<div class="card card-pad shadow-hover scheme-card">
+  return `<div class="card card-pad shadow-hover scheme-card tone-${toneOf(s)}">
     <div class="scheme-top">
       <div>
         <div class="flex-gap" style="margin-bottom:8px;">
-          <span class="badge ${s.type==='scholarship'?'badge-type':'badge-neutral'}">${s.type==='scholarship'?'Scholarship':'Govt. Scheme'}</span>
-          ${s.level? `<span class="badge badge-neutral">${esc(s.level==='Other State'?'State':s.level)}</span>`:''}
+          <span class="badge badge-tone">${s.type==='scholarship'?'Scholarship':'Govt. Scheme'}</span>
+          ${s.level? `<span class="badge badge-tone-soft">${esc(s.level==='Other State'?'State':s.level)}</span>`:''}
           ${s.verified? `<span class="badge badge-match" title="Checked against an official government source">${icon('check')} Official-source verified</span>`:''}
           ${s.popular? `<span class="badge badge-popular">${icon('spark')} Popular</span>`:''}
           ${dl.closed? `<span class="badge badge-nomatch">Closed</span>`: dl.urgent? `<span class="badge badge-verify">Closing soon</span>`:''}
@@ -1947,15 +1990,16 @@ function schemeDetailsView(id){
   const evalResult = App.profile ? evaluateScheme(App.profile, s) : null;
   const application = App.applications.find(a=>a.schemeId===s.id);
   return `
-  <section style="padding-top:36px;">
-    <div class="wrap" style="max-width:880px;">
+  <section class="tone-${toneOf(s)}" style="padding-top:0;">
+    <div style="height:8px;background:linear-gradient(90deg,var(--tone-bright),var(--tone));"></div>
+    <div class="wrap" style="max-width:880px;padding-top:28px;">
       <a href="#/explore" class="small" style="display:inline-flex;align-items:center;gap:4px;margin-bottom:16px;">${icon('arrowR')} Back to all schemes</a>
       <div class="flex-between" style="align-items:flex-start;flex-wrap:wrap;gap:16px;">
         <div>
           <div class="flex-gap" style="margin-bottom:10px;">
             <span class="badge ${s.type==='scholarship'?'badge-type':'badge-neutral'}">${s.type==='scholarship'?'Scholarship':'Government Scheme'}</span>
             <span class="badge badge-neutral">${esc(s.subtype||'')}</span>
-            ${s.theme? `<span class="badge badge-type">${esc(s.theme)}</span>`:''}
+            ${s.theme? `<span class="badge badge-tone">${esc(s.theme)}</span>`:''}
             ${s.level? `<span class="badge badge-neutral">${esc(s.level==='Other State'?'State government':s.level+(s.level==='Private'?'':' government'))}</span>`:''}
             ${s.popular? `<span class="badge badge-popular">${icon('spark')} Popular</span>`:''}
             ${dl.closed? `<span class="badge badge-nomatch">Closed</span>`:''}
@@ -2169,8 +2213,9 @@ function exploreView(){
       <h1 style="font-size:1.8rem;">${f.type==='scholarship'?'Scholarships':f.type==='government'?'Government schemes':'All schemes'}</h1>
       <p>Search and filter ${App.schemes.length} scholarships and government schemes. Every scheme links to its official source.</p>
       <div class="tabbar" role="tablist" aria-label="Section">
-        ${[['all','All'],['scholarship','Scholarships'],['government','Government schemes']].map(([v,l])=>`<button role="tab" aria-selected="${f.type===v}" class="tab-btn ${f.type===v?'active':''}" data-extype="${v}">${l} (${count(v)})</button>`).join('')}
+        ${[['all','All'],['scholarship','Scholarships'],['government','Government schemes']].map(([v,l])=>`<button role="tab" aria-selected="${f.type===v}" class="tab-btn ${v==='scholarship'?'tone-blue':v==='government'?'tone-green':''} ${f.type===v?'active':''}" data-extype="${v}">${l} (${count(v)})</button>`).join('')}
       </div>
+      ${COLOUR_LEGEND}
       <div class="card card-pad" style="margin:0 0 18px;">
         <div class="field" style="margin-bottom:14px;">
           <label for="ex-q" class="visually-hidden">Search</label>
@@ -3232,6 +3277,48 @@ async function wireInsights(){
 }
 
 
+
+/* ==================================================================
+   CONNECTION HELP (shown when the website can't reach the backend)
+   ================================================================== */
+function connectionProblemHTML(){
+  const stillLocal = /localhost|127\.0\.0\.1/.test(API_BASE) && !/localhost|127\.0\.0\.1/.test(location.hostname);
+  return `<div class="wrap" style="padding-top:24px;"><div class="card card-pad" style="border:1px solid var(--warning);background:var(--warning-tint);">
+    <h3 style="margin-top:0;">We can't reach the server right now</h3>
+    <p class="small">${stillLocal? 'This website is still pointing at <strong>localhost</strong>. Open <code>config.js</code> and set <code>SAHAYASETU_PRODUCTION_API</code> to your Render address (it must end with <code>/api</code>), then redeploy.' : 'The server may be waking up (the free plan sleeps when unused — wait about a minute and try again), or one of its settings needs fixing.'}</p>
+    <p class="small muted">The website is trying: <code>${esc(API_BASE)}</code></p>
+    <div class="flex-gap"><button class="btn btn-primary btn-sm" onclick="location.reload()">Try again</button><a class="btn btn-outline btn-sm" href="#/status">Check the connection</a></div></div></div>`;
+}
+function statusView(){
+  return `<section style="padding-top:40px;"><div class="wrap" style="max-width:760px;">
+    <h1 style="font-size:1.8rem;">Connection check</h1>
+    <p>This page tests whether this website can talk to its backend. Nothing here changes any data.</p>
+    <div class="card card-pad">
+      <p class="small"><strong>This website's address:</strong> <code>${esc(location.origin)}</code></p>
+      <p class="small"><strong>Backend address it is using:</strong> <code>${esc(API_BASE)}</code></p>
+      <div id="status-result" style="margin-top:14px;"><div class="loader"></div><p class="small muted">Testing… the first try can take up to a minute if the backend was asleep.</p></div>
+    </div></div></section>`;
+}
+async function runStatus(){
+  const box = $('#status-result'); if(!box) return;
+  const ok = t => `<p style="color:var(--success);font-weight:600;margin:6px 0;">${icon('check')} ${t}</p>`;
+  const bad = (t,d) => `<p style="color:var(--danger);font-weight:600;margin:6px 0;">${icon('x')} ${t}</p><p class="small">${d}</p>`;
+  let html = '';
+  const stillLocal = /localhost|127\.0\.0\.1/.test(API_BASE) && !/localhost|127\.0\.0\.1/.test(location.hostname);
+  if(stillLocal) html += bad('The website is still pointing at localhost','In your GitHub project open <code>sahayasetu-site/config.js</code> and put your Render address in the quotes, ending with <code>/api</code>, e.g. <code>"https://your-name.onrender.com/api"</code>. Commit, wait for Netlify to redeploy, then reload this page.');
+  try{
+    const ctl = new AbortController(); const timer = setTimeout(()=>ctl.abort(), 75000);
+    const res = await fetch(API_BASE+'/health', {signal:ctl.signal}); clearTimeout(timer);
+    const j = await res.json();
+    html += ok('The backend answered ('+esc(j.dbClient||'ok')+' database).');
+    try{ const r2 = await fetch(API_BASE+'/schemes'); const j2 = await r2.json(); html += ok('Schemes loaded: '+(j2.count!=null? j2.count : '?')+'.'); if(!j2.count) html += bad('The database is empty','Run <code>npm run seed</code> against your database (step 5 of the guide).'); }
+    catch(e){ html += bad('Could not load schemes','The backend is up but the schemes request failed. Check the Render logs.'); }
+  }catch(e){
+    html += bad('The browser could not complete the request to the backend', `Most common causes, in order:<ol class="small"><li><strong>CLIENT_ORIGIN on Render is not exactly this website's address.</strong> It must be <code>${esc(location.origin)}</code> — with https, no slash at the end, no spaces. Fix it in Render → Environment, save, and wait for it to restart.</li><li><strong>The backend address is wrong.</strong> Open <code>${esc(API_BASE)}/health</code> in a new tab — it should show <code>{"ok":true…}</code>. If not, correct <code>config.js</code>.</li><li><strong>Render is still waking up.</strong> Wait a minute and reload this page.</li></ol><span class="muted">Technical detail: ${esc(String(e && e.message || e))}</span>`);
+  }
+  box.innerHTML = html;
+}
+
 /* ==================================================================
    LEGAL & INFO PAGES
    ================================================================== */
@@ -3347,6 +3434,7 @@ async function renderRoute(){
     case 'login': html = loginView(); break;
     case 'reset': html = resetView(); break;
     case 'verify': html = verifyView(); break;
+    case 'status': html = statusView(); break;
     case 'privacy': html = privacyView(); break;
     case 'terms': html = termsView(); break;
     case 'disclaimer': html = disclaimerView(); break;
@@ -3377,6 +3465,7 @@ async function renderRoute(){
   if(name==='landing') await afterLandingRender();
   if(name==='register'||name==='login'||name==='reset') wireAuthForms();
   if(name==='verify') runVerify();
+  if(name==='status') runStatus();
   if(name==='compare') wireCompare();
   if(name==='calendar') wireCalendar();
   if(name==='settings') await wireSettings();
